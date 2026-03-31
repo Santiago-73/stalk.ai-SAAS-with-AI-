@@ -9,18 +9,18 @@ export const PLANS = {
         name: 'Free',
         price: 0,
         priceId: null,
-        features: ['3 subjects', '3 sources per subject', 'YouTube only', '1 manual digest per day'],
+        features: ['Up to 3 niches', '3 channels per niche', 'YouTube only', '1 manual digest per day'],
     },
     pro: {
         name: 'Pro',
-        price: 9,
+        price: 29,
         priceId: process.env.STRIPE_PRO_PRICE_ID,
-        features: ['50 subjects', '15 sources per subject', 'YouTube + Reddit + Twitch', 'Daily digest by email', 'Unlimited generations'],
+        features: ['Up to 10 niches', '15 channels per niche', 'YouTube + Reddit + Twitch', 'Daily AI digest by email', 'Weekly trend email every Monday', 'Channel deep-dive with growth charts', 'Unlimited on-demand generations'],
     },
     ultra: {
         name: 'Ultra',
-        price: 19,
+        price: 79,
         priceId: process.env.STRIPE_ULTRA_PRICE_ID,
-        features: ['Unlimited subjects & sources', 'All Pro features', 'Deep Video Analysis (Gemini 2.5)', 'Priority support'],
+        features: ['Unlimited niches & channels', 'Everything in Pro', 'Deep Video Analysis (Gemini 2.5)', 'Priority support', 'Early access to new features'],
     },
 }
