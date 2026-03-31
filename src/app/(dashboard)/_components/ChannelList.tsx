@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Users } from 'lucide-react'
+import Link from 'next/link'
 
 interface Props {
   subjectId: string
   refreshKey?: number
   platform?: string
+  nicheId?: string
 }
 
 function fmt(n: number) {
@@ -32,7 +34,70 @@ const platformColor: Record<string, string> = {
   reddit: '#ff6314',
 }
 
-export default function ChannelList({ subjectId, refreshKey, platform }: Props) {
+function ChannelCard({ ch, nicheId }: { ch: any; nicheId?: string }) {
+  const color = platformColor[ch.platform] ?? '#7c3aed'
+  const growth = ch.growth_rate_30d ?? 0
+
+  const content = (
+    <div className="card channel-card" style={{ padding: '18px 20px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <div style={{
+          width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+          background: ch.avatar_url ? `url(${ch.avatar_url}) center/cover` : `${color}22`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color, fontSize: 18, fontWeight: 800,
+        }}>
+          {!ch.avatar_url && ch.name.charAt(0)}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>{ch.name}</span>
+            <div style={{ width: 7, height: 7, borderRadius: '50%', background: color, flexShrink: 0 }} />
+          </div>
+          <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+            {fmt(ch.subscribers ?? 0)} subs
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <div style={{ padding: '8px 12px', borderRadius: 8, background: 'var(--bg-secondary)', textAlign: 'center' }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>{fmt(ch.avg_views_per_video ?? 0)}</div>
+          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>avg views</div>
+        </div>
+        <div style={{
+          padding: '8px 12px', borderRadius: 8, textAlign: 'center',
+          background: growth > 0 ? 'rgba(16,185,129,0.08)' : growth < 0 ? 'rgba(239,68,68,0.08)' : 'var(--bg-secondary)',
+        }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: growth > 0 ? '#10b981' : growth < 0 ? '#ef4444' : 'var(--text-primary)' }}>
+            {growth > 0 ? '+' : ''}{growth}%
+          </div>
+          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>30d growth</div>
+        </div>
+      </div>
+
+      {ch.last_synced_at && (
+        <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10 }}>
+          synced {timeAgo(ch.last_synced_at)}
+        </div>
+      )}
+    </div>
+  )
+
+  if (nicheId) {
+    return (
+      <Link
+        href={`/dashboard/niche/${nicheId}/channels/${ch.id}`}
+        style={{ textDecoration: 'none', display: 'block' }}
+      >
+        {content}
+      </Link>
+    )
+  }
+  return content
+}
+
+export default function ChannelList({ subjectId, refreshKey, platform, nicheId }: Props) {
   const [channels, setChannels] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -61,7 +126,7 @@ export default function ChannelList({ subjectId, refreshKey, platform }: Props) 
       <div style={{
         padding: '32px 20px', textAlign: 'center',
         background: 'var(--bg-card)', border: '1px dashed var(--border)',
-        borderRadius: 14
+        borderRadius: 14,
       }}>
         <Users size={28} color="var(--text-muted)" style={{ marginBottom: 10 }} />
         <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>
@@ -76,58 +141,9 @@ export default function ChannelList({ subjectId, refreshKey, platform }: Props) 
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
-      {channels.map(ch => {
-        const color = platformColor[ch.platform] ?? '#7c3aed'
-        const growth = ch.growth_rate_30d ?? 0
-        return (
-          <div key={ch.id} className="card" style={{ padding: '18px 20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-              <div style={{
-                width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                background: ch.avatar_url ? `url(${ch.avatar_url}) center/cover` : `${color}22`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color, fontSize: 18, fontWeight: 800,
-              }}>
-                {!ch.avatar_url && ch.name.charAt(0)}
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontWeight: 700, fontSize: 14 }}>{ch.name}</span>
-                  <div style={{ width: 7, height: 7, borderRadius: '50%', background: color, flexShrink: 0 }} />
-                </div>
-                <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                  {fmt(ch.subscribers ?? 0)} subs
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div style={{ padding: '8px 12px', borderRadius: 8, background: 'var(--bg-secondary)', textAlign: 'center' }}>
-                <div style={{ fontSize: 15, fontWeight: 700 }}>{fmt(ch.avg_views_per_video ?? 0)}</div>
-                <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>avg views</div>
-              </div>
-              <div style={{
-                padding: '8px 12px', borderRadius: 8, textAlign: 'center',
-                background: growth > 0 ? 'rgba(16,185,129,0.08)' : growth < 0 ? 'rgba(239,68,68,0.08)' : 'var(--bg-secondary)',
-              }}>
-                <div style={{
-                  fontSize: 15, fontWeight: 700,
-                  color: growth > 0 ? '#10b981' : growth < 0 ? '#ef4444' : 'var(--text-primary)'
-                }}>
-                  {growth > 0 ? '+' : ''}{growth}%
-                </div>
-                <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>30d growth</div>
-              </div>
-            </div>
-
-            {ch.last_synced_at && (
-              <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10 }}>
-                synced {timeAgo(ch.last_synced_at)}
-              </div>
-            )}
-          </div>
-        )
-      })}
+      {channels.map(ch => (
+        <ChannelCard key={ch.id} ch={ch} nicheId={nicheId} />
+      ))}
     </div>
   )
 }

@@ -272,7 +272,7 @@ export default function NicheChannelsPage({ params }: { params: Promise<{ nicheI
                 </h2>
                 <ChannelSearch subjectId={nicheId} onChannelAdded={() => setChannelRefreshKey(k => k + 1)} />
                 <div style={{ marginTop: 20 }}>
-                    <ChannelList subjectId={nicheId} refreshKey={channelRefreshKey} platform="youtube" />
+                    <ChannelList subjectId={nicheId} refreshKey={channelRefreshKey} platform="youtube" nicheId={nicheId} />
                 </div>
             </div>
 
