@@ -2,12 +2,16 @@
 
 import Link from 'next/link'
 import {
-  Eye, Zap, Bell, Youtube, MessageSquare, TrendingUp,
+  Eye, Youtube, MessageSquare, TrendingUp,
   Check, ArrowRight, Radio, Sparkles, Tv, Search,
   UserPlus, BarChart3, Image, Target, ChevronDown,
-  LayoutDashboard, ImageIcon, BellRing, Settings
 } from 'lucide-react'
 import PricingLink from './_components/PricingLink'
+import HeroMockup from './_components/landing/HeroMockup'
+import DemoModal from './_components/landing/DemoModal'
+import MarqueeSection from './_components/landing/MarqueeSection'
+import RevealSection from './_components/landing/RevealSection'
+import TestimonialsSection from './_components/landing/TestimonialsSection'
 
 export default function HomePage() {
   return (
@@ -104,9 +108,7 @@ export default function HomePage() {
             <Link href="/login" className="btn-primary animate-pulse-glow" style={{ fontSize: 16, padding: '15px 32px' }}>
               Start free — no credit card <ArrowRight size={16} />
             </Link>
-            <a href="#how-it-works" className="btn-secondary" style={{ fontSize: 16, padding: '15px 28px', textDecoration: 'none' }}>
-              See how it works ↓
-            </a>
+            <DemoModal />
           </div>
 
           <p className="mono" style={{ marginTop: 22, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.04em' }}>
@@ -133,236 +135,11 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* ── Product Preview — Dashboard real con KPIs + vídeos ── */}
-        <div className="lp-mock-preview" style={{ maxWidth: 1060, margin: '72px auto 0', position: 'relative', width: '100%' }}>
-          <div style={{
-            padding: 2, borderRadius: '2rem', overflow: 'hidden',
-            border: '1px solid rgba(123,97,255,0.3)',
-            boxShadow: '0 0 60px rgba(123,97,255,0.12), 0 40px 80px rgba(0,0,0,0.5)'
-          }}>
-            {/* Browser chrome */}
-            <div style={{
-              background: 'var(--bg-card)', borderTopLeftRadius: 'calc(2rem - 2px)',
-              borderTopRightRadius: 'calc(2rem - 2px)',
-              padding: '12px 20px', borderBottom: '1px solid var(--border)',
-              display: 'flex', alignItems: 'center', gap: 8
-            }}>
-              <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ff5f57' }} />
-              <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ffbd2e' }} />
-              <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#28c840' }} />
-              <span className="mono" style={{
-                flex: 1, textAlign: 'center', fontSize: 11,
-                color: 'var(--text-muted)', letterSpacing: '0.03em'
-              }}>
-                stalk-ai.com/dashboard
-              </span>
-              <div style={{ width: 30 }} />
-            </div>
-
-            <div style={{
-              background: 'var(--bg-card)',
-              borderBottomLeftRadius: 'calc(2rem - 2px)',
-              borderBottomRightRadius: 'calc(2rem - 2px)',
-              display: 'grid', gridTemplateColumns: '200px 1fr', minHeight: 460
-            }}>
-              {/* ── Sidebar ── */}
-              <div className="lp-mock-sidebar" style={{
-                borderRight: '1px solid var(--border)', padding: '20px 12px',
-                display: 'flex', flexDirection: 'column', gap: 4
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px', marginBottom: 20 }}>
-                  <div style={{
-                    width: 22, height: 22, borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #7B61FF, #e879f9)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center'
-                  }}>
-                    <Eye size={12} color="white" />
-                  </div>
-                  <span style={{ fontWeight: 800, fontSize: 14, color: 'var(--text-primary)' }}>
-                    Stalk<span style={{ color: '#9d79ff' }}>.ai</span>
-                  </span>
-                </div>
-                {/* Niche dropdown */}
-                <div style={{
-                  padding: '8px 12px', borderRadius: 10, marginBottom: 4,
-                  background: 'rgba(123,97,255,0.12)', border: '1px solid rgba(123,97,255,0.25)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  cursor: 'pointer'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                    <div style={{
-                      width: 20, height: 20, borderRadius: 6,
-                      background: 'rgba(123,97,255,0.3)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: 10, fontWeight: 800, color: '#a78bfa'
-                    }}>G</div>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>Gaming</span>
-                  </div>
-                  <ChevronDown size={12} color="var(--text-muted)" />
-                </div>
-                {/* Niche sub-nav */}
-                {[
-                  { label: 'Overview', icon: <LayoutDashboard size={13} />, active: true },
-                  { label: 'Channels', icon: <UserPlus size={13} />, active: false },
-                  { label: 'Trends', icon: <TrendingUp size={13} />, active: false },
-                  { label: 'Thumbnails', icon: <ImageIcon size={13} />, active: false },
-                ].map((item, i) => (
-                  <div key={i} style={{
-                    padding: '7px 12px 7px 20px', borderRadius: 10, fontSize: 12, fontWeight: 500,
-                    display: 'flex', alignItems: 'center', gap: 8,
-                    background: item.active ? 'rgba(123,97,255,0.10)' : 'transparent',
-                    color: item.active ? '#a78bfa' : 'var(--text-muted)',
-                  }}>
-                    {item.icon} {item.label}
-                  </div>
-                ))}
-                <div style={{ height: 1, background: 'var(--border)', margin: '8px 0' }} />
-                {[
-                  { label: 'Digest', icon: <BellRing size={13} />, active: false },
-                  { label: 'Settings', icon: <Settings size={13} />, active: false },
-                ].map((item, i) => (
-                  <div key={i} style={{
-                    padding: '7px 12px', borderRadius: 10, fontSize: 12, fontWeight: 500,
-                    display: 'flex', alignItems: 'center', gap: 8,
-                    color: 'var(--text-muted)',
-                  }}>
-                    {item.icon} {item.label}
-                  </div>
-                ))}
-              </div>
-
-              {/* ── Main content — dashboard con KPIs + vídeos ── */}
-              <div style={{ padding: '20px 24px' }}>
-                {/* Header */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-                  <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>
-                    📊 Your Niche Overview
-                  </span>
-                  <span className="mono" style={{
-                    fontSize: 10, letterSpacing: '0.08em', fontWeight: 700,
-                    background: 'rgba(123,97,255,0.12)', color: '#a78bfa',
-                    padding: '3px 10px', borderRadius: 100,
-                    border: '1px solid rgba(123,97,255,0.2)'
-                  }}>
-                    GAMING
-                  </span>
-                </div>
-
-                {/* KPI Cards */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginBottom: 18 }}>
-                  {[
-                    { label: 'CHANNELS', value: '24', change: '+3 this week', up: true },
-                    { label: 'ACTIVE TRENDS', value: '7', change: '2 emerging', up: true },
-                    { label: 'AVG VIEWS', value: '45K', change: '↑ 12%', up: true },
-                    { label: 'ALERTS', value: '3', change: '1 viral', up: null },
-                  ].map((kpi, i) => (
-                    <div key={i} style={{
-                      background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-                      borderRadius: 14, padding: '12px 14px'
-                    }}>
-                      <div className="mono" style={{
-                        fontSize: 9, color: 'var(--text-muted)',
-                        letterSpacing: '0.08em', marginBottom: 4
-                      }}>
-                        {kpi.label}
-                      </div>
-                      <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-1px' }}>
-                        {kpi.value}
-                      </div>
-                      <div style={{
-                        fontSize: 11, fontWeight: 600, marginTop: 2,
-                        color: kpi.up === true ? 'var(--success, #10b981)'
-                          : kpi.up === false ? '#ff5c5c'
-                          : '#f59e0b'
-                      }}>
-                        {kpi.change}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Top videos */}
-                <div style={{ marginBottom: 4 }}>
-                  <span style={{
-                    fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)',
-                    display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10
-                  }}>
-                    🔥 Top performing videos this week
-                  </span>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {[
-                      {
-                        title: 'I Played The New Update for 100 Hours...',
-                        channel: 'GamerzPro · 2d ago',
-                        views: '312K',
-                        perf: '🔥 6.8x avg',
-                        perfColor: '#ff7c7c',
-                        perfBg: 'rgba(255,92,92,0.12)',
-                        gradient: 'linear-gradient(135deg, #1a1a2e, #16213e)'
-                      },
-                      {
-                        title: 'Why Everyone Is Wrong About This Meta',
-                        channel: 'StrategyKing · 3d ago',
-                        views: '189K',
-                        perf: '↑ 3.2x avg',
-                        perfColor: '#10b981',
-                        perfBg: 'rgba(16,185,129,0.12)',
-                        gradient: 'linear-gradient(135deg, #2d132c, #1a1a2e)'
-                      },
-                      {
-                        title: 'Beginner to Pro in 30 Days Challenge',
-                        channel: 'NoobishPlays · 1d ago',
-                        views: '97K',
-                        perf: '↑ 1.8x avg',
-                        perfColor: '#f59e0b',
-                        perfBg: 'rgba(245,158,11,0.12)',
-                        gradient: 'linear-gradient(135deg, #1a2a1a, #0a1a0a)'
-                      },
-                    ].map((v, i) => (
-                      <div key={i} style={{
-                        display: 'grid', gridTemplateColumns: '100px 1fr auto auto',
-                        gap: 14, alignItems: 'center', padding: '8px 12px',
-                        background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-                        borderRadius: 12
-                      }}>
-                        <div style={{
-                          width: 100, height: 56, borderRadius: 8,
-                          background: v.gradient,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 16, color: 'rgba(255,255,255,0.4)'
-                        }}>
-                          ▶
-                        </div>
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{
-                            fontSize: 13, fontWeight: 600, color: 'var(--text-primary)',
-                            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
-                          }}>
-                            {v.title}
-                          </div>
-                          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
-                            {v.channel}
-                          </div>
-                        </div>
-                        <span className="mono" style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>
-                          {v.views}
-                        </span>
-                        <span className="mono" style={{
-                          fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap',
-                          padding: '3px 8px', borderRadius: 100,
-                          background: v.perfBg, color: v.perfColor
-                        }}>
-                          {v.perf}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* ── Product Preview ── */}
+        <HeroMockup />
       </section>
+
+      <MarqueeSection />
 
       {/* ═══════════════════════════════════════════════════════════════════
           HOW IT WORKS — 3 pasos con ejemplos concretos
@@ -417,7 +194,8 @@ export default function HomePage() {
                 example: { text: '🔥', items: ['"Speedrun resurgence" +180% vs last week'] }
               },
             ].map((f, i) => (
-              <div key={i} className="card" style={{ padding: 36, position: 'relative', overflow: 'hidden' }}>
+              <RevealSection key={i} delay={i * 100}>
+              <div className="card" style={{ padding: 36, position: 'relative', overflow: 'hidden' }}>
                 <p className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.1em', marginBottom: 24 }}>
                   {f.mono}
                 </p>
@@ -449,6 +227,7 @@ export default function HomePage() {
                   pointerEvents: 'none'
                 }} />
               </div>
+              </RevealSection>
             ))}
           </div>
         </div>
@@ -660,34 +439,36 @@ export default function HomePage() {
                 color: '#7B61FF'
               },
             ].map((f, i) => (
-              <div key={i} className="card" style={{
-                padding: 36, position: 'relative', overflow: 'hidden',
-                borderTop: `2px solid transparent`,
-                transition: 'border-color 0.3s ease'
-              }}
-                onMouseEnter={(e) => (e.currentTarget.style.borderTopColor = f.color)}
-                onMouseLeave={(e) => (e.currentTarget.style.borderTopColor = 'transparent')}
-              >
-                <p className="mono" style={{
-                  fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.1em', marginBottom: 16
-                }}>
-                  {f.tag}
-                </p>
-                <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 12, letterSpacing: '-0.5px' }}>
-                  {f.title}
-                </h3>
-                <p style={{ color: 'var(--text-secondary)', lineHeight: 1.75, fontSize: 15, marginBottom: 20 }}>
-                  {f.desc}
-                </p>
-                <div className="mono" style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  fontSize: 11, color: 'var(--text-muted)', padding: '6px 12px',
-                  background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-                  borderRadius: 8
-                }}>
-                  <span style={{ color: '#a78bfa', fontWeight: 700 }}>{f.stat.val}</span> {f.stat.rest}
+              <RevealSection key={i} delay={i * 100}>
+                <div className="card" style={{
+                  padding: 36, position: 'relative', overflow: 'hidden',
+                  borderTop: `2px solid transparent`,
+                  transition: 'border-color 0.3s ease'
+                }}
+                  onMouseEnter={(e) => (e.currentTarget.style.borderTopColor = f.color)}
+                  onMouseLeave={(e) => (e.currentTarget.style.borderTopColor = 'transparent')}
+                >
+                  <p className="mono" style={{
+                    fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.1em', marginBottom: 16
+                  }}>
+                    {f.tag}
+                  </p>
+                  <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 12, letterSpacing: '-0.5px' }}>
+                    {f.title}
+                  </h3>
+                  <p style={{ color: 'var(--text-secondary)', lineHeight: 1.75, fontSize: 15, marginBottom: 20 }}>
+                    {f.desc}
+                  </p>
+                  <div className="mono" style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    fontSize: 11, color: 'var(--text-muted)', padding: '6px 12px',
+                    background: 'var(--bg-secondary)', border: '1px solid var(--border)',
+                    borderRadius: 8
+                  }}>
+                    <span style={{ color: '#a78bfa', fontWeight: 700 }}>{f.stat.val}</span> {f.stat.rest}
+                  </div>
                 </div>
-              </div>
+              </RevealSection>
             ))}
           </div>
         </div>
@@ -775,6 +556,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <TestimonialsSection />
+
       {/* ═══════════════════════════════════════════════════════════════════
           PRICING
       ═══════════════════════════════════════════════════════════════════ */}
@@ -821,14 +604,15 @@ export default function HomePage() {
               },
               {
                 name: 'Pro',
-                price: '9',
+                price: '29',
                 desc: 'For creators who need an unfair advantage.',
                 features: [
-                  'Up to 50 niches',
+                  'Up to 10 niches',
                   '15 channels per niche',
                   'YouTube + Reddit + Twitch',
                   'Daily AI digest by email every morning',
                   'Weekly trend email every Monday',
+                  'Channel deep-dive with growth charts',
                   'Unlimited on-demand generations',
                 ],
                 cta: 'Get Pro',
@@ -837,20 +621,22 @@ export default function HomePage() {
               },
               {
                 name: 'Ultra',
-                price: '19',
+                price: '79',
                 desc: 'For serious creators who want the deepest insights.',
                 features: [
                   'Unlimited niches & channels',
                   'Everything in Pro',
                   'Deep Video Analysis — Gemini 2.5 analyzes hook, structure & what you can replicate',
                   'Priority support',
+                  'Early access to new features',
                 ],
                 cta: 'Get Ultra',
                 href: '/api/stripe/checkout?plan=ultra',
                 highlight: false
               }
             ].map((plan, i) => (
-              <div key={i} style={{
+              <RevealSection key={i} delay={i * 100}>
+              <div style={{
                 padding: 36, borderRadius: '2rem',
                 border: plan.highlight ? '1px solid rgba(123,97,255,0.5)' : '1px solid var(--border)',
                 background: plan.highlight
@@ -901,6 +687,7 @@ export default function HomePage() {
                   {plan.cta}
                 </Link>
               </div>
+              </RevealSection>
             ))}
           </div>
         </div>
