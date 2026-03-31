@@ -182,20 +182,49 @@ export default function HomePage() {
                     Stalk<span style={{ color: '#9d79ff' }}>.ai</span>
                   </span>
                 </div>
+                {/* Niche dropdown */}
+                <div style={{
+                  padding: '8px 12px', borderRadius: 10, marginBottom: 4,
+                  background: 'rgba(123,97,255,0.12)', border: '1px solid rgba(123,97,255,0.25)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  cursor: 'pointer'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <div style={{
+                      width: 20, height: 20, borderRadius: 6,
+                      background: 'rgba(123,97,255,0.3)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 10, fontWeight: 800, color: '#a78bfa'
+                    }}>G</div>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>Gaming</span>
+                  </div>
+                  <ChevronDown size={12} color="var(--text-muted)" />
+                </div>
+                {/* Niche sub-nav */}
                 {[
-                  { label: 'Dashboard', icon: <LayoutDashboard size={14} />, active: true },
-                  { label: 'Trends', icon: <TrendingUp size={14} />, active: false },
-                  { label: 'Channels', icon: <UserPlus size={14} />, active: false },
-                  { label: 'Thumbnails', icon: <ImageIcon size={14} />, active: false },
-                  { label: 'Alerts', icon: <BellRing size={14} />, active: false },
-                  { label: 'Settings', icon: <Settings size={14} />, active: false },
+                  { label: 'Overview', icon: <LayoutDashboard size={13} />, active: true },
+                  { label: 'Channels', icon: <UserPlus size={13} />, active: false },
+                  { label: 'Trends', icon: <TrendingUp size={13} />, active: false },
+                  { label: 'Thumbnails', icon: <ImageIcon size={13} />, active: false },
                 ].map((item, i) => (
                   <div key={i} style={{
-                    padding: '8px 12px', borderRadius: 12, fontSize: 13, fontWeight: 500,
+                    padding: '7px 12px 7px 20px', borderRadius: 10, fontSize: 12, fontWeight: 500,
                     display: 'flex', alignItems: 'center', gap: 8,
-                    background: item.active ? 'rgba(123,97,255,0.15)' : 'transparent',
+                    background: item.active ? 'rgba(123,97,255,0.10)' : 'transparent',
                     color: item.active ? '#a78bfa' : 'var(--text-muted)',
-                    border: item.active ? '1px solid rgba(123,97,255,0.2)' : '1px solid transparent',
+                  }}>
+                    {item.icon} {item.label}
+                  </div>
+                ))}
+                <div style={{ height: 1, background: 'var(--border)', margin: '8px 0' }} />
+                {[
+                  { label: 'Digest', icon: <BellRing size={13} />, active: false },
+                  { label: 'Settings', icon: <Settings size={13} />, active: false },
+                ].map((item, i) => (
+                  <div key={i} style={{
+                    padding: '7px 12px', borderRadius: 10, fontSize: 12, fontWeight: 500,
+                    display: 'flex', alignItems: 'center', gap: 8,
+                    color: 'var(--text-muted)',
                   }}>
                     {item.icon} {item.label}
                   </div>
@@ -365,27 +394,27 @@ export default function HomePage() {
             {[
               {
                 icon: <Search size={24} />,
-                title: 'Choose your niche',
-                desc: 'Tell us what you create content about. We\'ll suggest relevant channels, subreddits and streams to track.',
+                title: 'Create a niche',
+                desc: 'Name what you cover. Gaming, fitness, finance, cooking — each niche gets its own workspace with channels, trends and thumbnails.',
                 color: '#f59e0b',
-                mono: '01 / PICK YOUR NICHE',
-                example: { text: 'e.g.', items: ['"Gaming"', '"Fitness"', '"AI Tools"', '"Cooking"'] }
+                mono: '01 / CREATE A NICHE',
+                example: { text: 'e.g.', items: ['"Gaming en español"', '"Calisthenics"', '"AI Tools"'] }
               },
               {
                 icon: <UserPlus size={24} />,
-                title: 'Add your sources',
-                desc: 'Add YouTube channels, Twitch streamers and subreddits you want to monitor. Paste a URL or search by name.',
+                title: 'Add channels',
+                desc: 'Add YouTube channels or Twitch streamers you want to monitor. Paste a URL — Stalk-AI pulls all their videos and stats automatically.',
                 color: '#7B61FF',
-                mono: '02 / ADD SOURCES',
-                example: { text: '', items: ['youtube.com/c/MKBHD → added ✓'] }
+                mono: '02 / ADD CHANNELS',
+                example: { text: '', items: ['youtube.com/c/MKBHD → synced 20 videos ✓'] }
               },
               {
                 icon: <Sparkles size={24} />,
-                title: 'Get daily insights',
-                desc: 'Every morning, receive a digest with trending topics, top-performing videos and actionable opportunities.',
+                title: 'Get actionable insights',
+                desc: 'Detect trends week-over-week, see which videos are outperforming, analyze thumbnails — all within your niche workspace.',
                 color: '#10b981',
                 mono: '03 / GET INSIGHTS',
-                example: { text: '🔥', items: ['"Retro gaming" trending on Reddit → 0 YT videos yet'] }
+                example: { text: '🔥', items: ['"Speedrun resurgence" +180% vs last week'] }
               },
             ].map((f, i) => (
               <div key={i} className="card" style={{ padding: 36, position: 'relative', overflow: 'hidden' }}>
@@ -602,16 +631,16 @@ export default function HomePage() {
                 tag: 'TREND DETECTION',
                 icon: <TrendingUp size={20} />,
                 title: 'Spot trends before they peak',
-                desc: 'Cross-platform analysis detects emerging topics on Reddit before they hit YouTube. You get a head start of days — sometimes weeks.',
-                stat: { val: '3 platforms', rest: 'analyzed simultaneously' },
+                desc: 'Week-over-week comparison detects topics that are genuinely rising (+50%), peaking, or fading. Not guesses — real data with cited evidence.',
+                stat: { val: 'Week-over-week', rest: 'comparative analysis' },
                 color: '#ff4444'
               },
               {
                 tag: 'CHANNEL INTELLIGENCE',
                 icon: <BarChart3 size={20} />,
-                title: 'Track any channel\'s strategy',
-                desc: 'Monitor competitors\' upload frequency, view patterns, growth spikes and topic shifts. Know when they change strategy — instantly.',
-                stat: { val: '24/7', rest: 'automated monitoring' },
+                title: 'Deep-dive any channel',
+                desc: 'Subscriber growth charts, avg views, 30-day performance — per channel. Each video gets a performance badge: 🔥 viral, ↑ above avg, ↓ below avg.',
+                stat: { val: 'Per-video', rest: 'performance badges' },
                 color: '#10b981'
               },
               {
@@ -781,8 +810,8 @@ export default function HomePage() {
                 price: '0',
                 desc: 'Perfect to explore what Stalk-AI can do.',
                 features: [
-                  'Up to 3 subjects',
-                  '3 sources per subject',
+                  'Up to 3 niches',
+                  '3 channels per niche',
                   'YouTube only',
                   '1 manual digest per day',
                 ],
@@ -795,11 +824,12 @@ export default function HomePage() {
                 price: '9',
                 desc: 'For creators who need an unfair advantage.',
                 features: [
-                  'Up to 50 subjects',
-                  '15 sources per subject',
+                  'Up to 50 niches',
+                  '15 channels per niche',
                   'YouTube + Reddit + Twitch',
-                  'Daily digest by email every morning',
-                  'Unlimited generations',
+                  'Daily AI digest by email every morning',
+                  'Weekly trend email every Monday',
+                  'Unlimited on-demand generations',
                 ],
                 cta: 'Get Pro',
                 href: '/api/stripe/checkout?plan=pro',
@@ -810,7 +840,7 @@ export default function HomePage() {
                 price: '19',
                 desc: 'For serious creators who want the deepest insights.',
                 features: [
-                  'Unlimited subjects & sources',
+                  'Unlimited niches & channels',
                   'Everything in Pro',
                   'Deep Video Analysis — Gemini 2.5 analyzes hook, structure & what you can replicate',
                   'Priority support',
@@ -913,7 +943,7 @@ export default function HomePage() {
               },
               {
                 q: 'How often are the digests updated?',
-                a: 'Free users get 1 manual digest per day. Pro and Ultra users receive an automated digest every morning via email, plus unlimited on-demand generations from the dashboard.'
+                a: 'Free users get 1 manual digest per day. Pro and Ultra users receive an automated AI digest every morning via email, plus a weekly trend report every Monday comparing this week vs last week. All plans can generate digests on-demand from the dashboard anytime.'
               },
               {
                 q: 'Can I cancel anytime?',
