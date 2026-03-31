@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
     Eye, Settings, LogOut, LayoutDashboard, TrendingUp,
-    Users, ImageIcon, MessageSquare, Plus,
+    Users, ImageIcon, MessageSquare, Plus, ChevronDown, Check,
 } from 'lucide-react'
 import { logout } from '@/app/(auth)/actions'
 import UpgradeModal from './UpgradeModal'
@@ -24,6 +24,7 @@ export default function Sidebar({ subjects, userPlan }: Props) {
     const pathname = usePathname()
     const isPro = userPlan === 'pro' || userPlan === 'ultra'
     const [showUpgrade, setShowUpgrade] = useState(false)
+    const [dropdownOpen, setDropdownOpen] = useState(false)
 
     // Extract active nicheId from pathname
     const nicheMatch = pathname.match(/\/dashboard\/niche\/([^/]+)/)
@@ -89,63 +90,105 @@ export default function Sidebar({ subjects, userPlan }: Props) {
                     </span>
                 </Link>
 
-                {/* Niche tabs — only if >1 subject OR Pro */}
-                {(subjects.length > 1 || isPro) && (
-                    <div style={{ marginBottom: 12 }}>
-                        <div style={{
-                            overflowX: 'auto', display: 'flex', gap: 4,
-                            paddingBottom: 4, scrollbarWidth: 'none',
-                        }}>
-                            {subjects.map(s => (
-                                <Link
-                                    key={s.id}
-                                    href={`/dashboard/niche/${s.id}`}
-                                    title={s.name}
-                                    style={{
-                                        flexShrink: 0, padding: '4px 10px', borderRadius: 6, fontSize: 11,
-                                        fontWeight: s.id === activeNicheId ? 700 : 400,
-                                        background: s.id === activeNicheId ? 'rgba(124,58,237,0.2)' : 'var(--bg-primary)',
-                                        border: `1px solid ${s.id === activeNicheId ? 'rgba(124,58,237,0.4)' : 'var(--border)'}`,
-                                        color: s.id === activeNicheId ? 'var(--accent-bright)' : 'var(--text-muted)',
-                                        textDecoration: 'none', whiteSpace: 'nowrap',
-                                        overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 90,
-                                        transition: 'all 0.15s',
-                                    }}
-                                >
-                                    {s.name.length > 11 ? s.name.slice(0, 11) + '…' : s.name}
-                                </Link>
-                            ))}
-                            <button
-                                onClick={handleAddNiche}
-                                title={isPro ? 'New niche' : 'Upgrade to add more niches'}
-                                style={{
-                                    flexShrink: 0, padding: '4px 8px', borderRadius: 6, fontSize: 11,
-                                    background: 'transparent', border: '1px dashed var(--border)',
-                                    color: 'var(--text-muted)', cursor: 'pointer', fontFamily: 'inherit',
-                                    display: 'flex', alignItems: 'center', transition: 'all 0.15s',
-                                }}
-                            >
-                                <Plus size={12} />
-                            </button>
-                        </div>
-                    </div>
-                )}
-
-                {/* Active niche name */}
+                {/* Niche selector */}
                 {activeSubject && (
-                    <div style={{ marginBottom: 8, paddingLeft: 12 }}>
+                    <div style={{ marginBottom: 12, position: 'relative' }}>
                         <div style={{
                             fontSize: 9, color: 'var(--text-muted)', fontWeight: 700,
-                            textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 4,
+                            textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 6, paddingLeft: 4,
                         }}>
                             Niche
                         </div>
-                        <div style={{
-                            fontSize: 13, fontWeight: 700, color: 'var(--text-primary)',
-                            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                        }}>
-                            {activeSubject.name}
-                        </div>
+
+                        {/* Dropdown trigger */}
+                        <button
+                            onClick={() => setDropdownOpen(o => !o)}
+                            style={{
+                                width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                                padding: '10px 14px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit',
+                                background: 'var(--bg-primary)', border: '1px solid var(--border-bright)',
+                                color: 'var(--text-primary)', transition: 'all 0.15s',
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                                <div style={{
+                                    width: 26, height: 26, borderRadius: 7, flexShrink: 0,
+                                    background: 'linear-gradient(135deg, rgba(124,58,237,0.3), rgba(232,121,249,0.15))',
+                                    border: '1px solid rgba(124,58,237,0.4)',
+                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                    fontSize: 12, fontWeight: 800, color: 'var(--accent-bright)',
+                                }}>
+                                    {activeSubject.name.charAt(0).toUpperCase()}
+                                </div>
+                                <span style={{ fontWeight: 600, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    {activeSubject.name}
+                                </span>
+                            </div>
+                            <ChevronDown size={15} color="var(--text-muted)" style={{
+                                flexShrink: 0, marginLeft: 6,
+                                transform: dropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                transition: 'transform 0.2s',
+                            }} />
+                        </button>
+
+                        {/* Dropdown list */}
+                        {dropdownOpen && (
+                            <>
+                                {/* Backdrop to close */}
+                                <div
+                                    style={{ position: 'fixed', inset: 0, zIndex: 40 }}
+                                    onClick={() => setDropdownOpen(false)}
+                                />
+                                <div style={{
+                                    position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0,
+                                    background: 'var(--bg-card)', border: '1px solid var(--border-bright)',
+                                    borderRadius: 10, overflow: 'hidden', zIndex: 100,
+                                    boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+                                }}>
+                                    {subjects.map(s => (
+                                        <Link
+                                            key={s.id}
+                                            href={`/dashboard/niche/${s.id}`}
+                                            onClick={() => setDropdownOpen(false)}
+                                            style={{
+                                                display: 'flex', alignItems: 'center', gap: 10,
+                                                padding: '10px 14px', textDecoration: 'none',
+                                                background: s.id === activeNicheId ? 'rgba(124,58,237,0.12)' : 'transparent',
+                                                color: s.id === activeNicheId ? 'var(--accent-bright)' : 'var(--text-secondary)',
+                                                transition: 'background 0.1s',
+                                            }}
+                                        >
+                                            <div style={{
+                                                width: 22, height: 22, borderRadius: 6, flexShrink: 0,
+                                                background: 'rgba(124,58,237,0.15)',
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                fontSize: 11, fontWeight: 800, color: 'var(--accent-bright)',
+                                            }}>
+                                                {s.name.charAt(0).toUpperCase()}
+                                            </div>
+                                            <span style={{ fontSize: 13, fontWeight: s.id === activeNicheId ? 700 : 400, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                {s.name}
+                                            </span>
+                                            {s.id === activeNicheId && <Check size={13} color="var(--accent-bright)" style={{ flexShrink: 0 }} />}
+                                        </Link>
+                                    ))}
+                                    {/* Add niche */}
+                                    <div style={{ borderTop: '1px solid var(--border)', padding: '6px' }}>
+                                        <button
+                                            onClick={() => { setDropdownOpen(false); handleAddNiche() }}
+                                            style={{
+                                                width: '100%', display: 'flex', alignItems: 'center', gap: 8,
+                                                padding: '8px 10px', borderRadius: 7, cursor: 'pointer',
+                                                background: 'transparent', border: 'none', color: 'var(--text-muted)',
+                                                fontSize: 13, fontFamily: 'inherit', transition: 'background 0.1s',
+                                            }}
+                                        >
+                                            <Plus size={14} /> New niche
+                                        </button>
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </div>
                 )}
 
