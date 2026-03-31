@@ -438,3 +438,68 @@ body::after {
   transform: translateY(-2px);
   background: var(--bg-card-hover) !important;
 }
+
+/* Thumbnail card hover */
+.thumbnail-card {
+  transition: transform 0.15s, border-color 0.15s;
+}
+.thumbnail-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-bright) !important;
+}
+
+/* Thumbnails stats row */
+.thumbnails-stats-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+/* Thumbnails top performers grid */
+.thumbnails-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* Thumbnails all grid (smaller cards) */
+.thumbnails-grid-all {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+/* Thumbnails insights grid */
+.thumbnails-insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .thumbnails-stats-row {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  .thumbnails-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .thumbnails-grid-all {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  .thumbnails-insights-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .thumbnails-stats-row {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .thumbnails-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .thumbnails-grid-all {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}

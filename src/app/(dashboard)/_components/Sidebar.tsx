@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Eye, LayoutDashboard, FileText, Settings, LogOut, Building2, TrendingUp, Users } from 'lucide-react'
+import { Eye, LayoutDashboard, FileText, Settings, LogOut, Building2, TrendingUp, Users, ImageIcon } from 'lucide-react'
 import { logout } from '@/app/(auth)/actions'
 
 const navItems = [
@@ -10,6 +10,7 @@ const navItems = [
     { href: '/dashboard/subjects', icon: <Building2 size={18} />, label: 'Subjects' },
     { href: '/dashboard/trends', icon: <TrendingUp size={18} />, label: 'Trends' },
     { href: '/dashboard/channels', icon: <Users size={18} />, label: 'Channels' },
+    { href: '/dashboard/thumbnails', icon: <ImageIcon size={18} />, label: 'Thumbnails' },
     { href: '/dashboard/digests', icon: <FileText size={18} />, label: 'Digests' },
     { href: '/settings', icon: <Settings size={18} />, label: 'Settings' },
 ]
