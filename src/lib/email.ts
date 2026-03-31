@@ -73,6 +73,101 @@ function buildEmailHTML(digests: DigestItem[]): string {
   `
 }
 
+// ── Weekly digest (Pro/Ultra only) ───────────────────────────────────────────
+
+export interface WeeklyTrend {
+  topic: string
+  status: string
+  detail: string
+  strength_score: number
+}
+
+export interface WeeklyVideo {
+  title: string
+  views: number
+  channel_name: string
+  platform_video_id?: string
+}
+
+export async function sendWeeklyDigest(
+  to: string,
+  subjectName: string,
+  trends: WeeklyTrend[],
+  topVideos: WeeklyVideo[],
+) {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://stalk-ai.com'
+  const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+
+  const statusColor: Record<string, string> = {
+    emerging: '#10b981', peak: '#f59e0b', declining: '#6b7280',
+  }
+
+  const trendRows = trends.map(t => `
+    <div style="padding:14px 0;border-bottom:1px solid #2a2740;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <span style="font-weight:700;font-size:14px;color:#f3f4f6;">${t.topic}</span>
+        <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;background:${statusColor[t.status] ?? '#7c3aed'}22;color:${statusColor[t.status] ?? '#a78bfa'};text-transform:uppercase;letter-spacing:0.05em;">${t.status}</span>
+      </div>
+      <p style="margin:0;font-size:13px;color:#9ca3af;line-height:1.6;">${t.detail}</p>
+    </div>`).join('')
+
+  const videoRows = topVideos.map(v => `
+    <div style="padding:10px 0;border-bottom:1px solid #2a2740;">
+      <div style="font-weight:600;font-size:13px;color:#e5e7eb;">${v.title}</div>
+      <div style="font-size:12px;color:#6b7280;margin-top:3px;">${v.channel_name} · ${v.views.toLocaleString()} views</div>
+    </div>`).join('')
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#0f0d1a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <div style="max-width:600px;margin:0 auto;padding:40px 20px;">
+    <div style="text-align:center;margin-bottom:36px;">
+      <div style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#e879f9);border-radius:12px;padding:10px 20px;margin-bottom:14px;">
+        <span style="color:white;font-size:20px;font-weight:800;">Stalk.ai</span>
+      </div>
+      <h1 style="margin:0;font-size:20px;color:#f3f4f6;font-weight:700;">Weekly Trend Report</h1>
+      <p style="margin:6px 0 0;color:#6b7280;font-size:13px;">${subjectName} · ${date}</p>
+    </div>
+
+    ${trends.length > 0 ? `
+    <div style="background:#1a1730;border:1px solid #2a2740;border-radius:12px;padding:20px 24px;margin-bottom:20px;">
+      <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:0.08em;">🔥 Trending Topics</p>
+      ${trendRows}
+    </div>` : ''}
+
+    ${topVideos.length > 0 ? `
+    <div style="background:#1a1730;border:1px solid #2a2740;border-radius:12px;padding:20px 24px;margin-bottom:28px;">
+      <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:0.08em;">📹 Top Videos This Week</p>
+      ${videoRows}
+    </div>` : ''}
+
+    <div style="text-align:center;">
+      <a href="${appUrl}/dashboard" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#9d5cf6);color:white;padding:12px 32px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">View Full Analysis →</a>
+    </div>
+
+    <div style="text-align:center;margin-top:36px;padding-top:20px;border-top:1px solid #1f1b2e;">
+      <p style="margin:0;color:#4b5563;font-size:12px;">
+        Weekly digest for Pro/Ultra subscribers.<br>
+        <a href="${appUrl}/dashboard/settings" style="color:#7c3aed;">Manage email preferences</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>`
+
+  const { error } = await resend.emails.send({
+    from: process.env.RESEND_FROM_EMAIL ?? 'digest@stalkai.com',
+    to,
+    subject: `📊 Weekly trends: ${subjectName} — Stalk.ai`,
+    html,
+  })
+  if (error) throw new Error(`Resend error: ${error.message}`)
+}
+
+// ── Daily digest ──────────────────────────────────────────────────────────────
+
 export async function sendDailyDigest(to: string, digests: DigestItem[]) {
     const html = buildEmailHTML(digests)
     const { data, error } = await resend.emails.send({

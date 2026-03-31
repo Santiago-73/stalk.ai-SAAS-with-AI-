@@ -31,6 +31,9 @@ export default async function NicheTrendsPage({ params }: { params: Promise<{ ni
   const peak      = all.filter(t => t.status === 'peak')
   const declining = all.filter(t => t.status === 'declining')
 
+  // isBaseline = true when no trend has is_baseline: false (meaning no comparative run yet)
+  const isBaseline = all.length === 0 || all.every(t => (t.metadata as Record<string, unknown>)?.is_baseline !== false)
+
   const badges = [
     { label: 'emerging',  count: emerging.length,  bg: 'rgba(16,185,129,0.12)',  color: '#10b981' },
     { label: 'peak',      count: peak.length,       bg: 'rgba(255,92,92,0.12)',   color: '#ff7c7c' },
@@ -64,7 +67,7 @@ export default async function NicheTrendsPage({ params }: { params: Promise<{ ni
         </div>
       </div>
 
-      <NicheTrendsFilter trends={all} />
+      <NicheTrendsFilter trends={all} isBaseline={isBaseline} />
     </div>
   )
 }

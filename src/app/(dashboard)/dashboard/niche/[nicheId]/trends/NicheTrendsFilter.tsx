@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { TrendingUp } from 'lucide-react'
+import { TrendingUp, Info, CheckCircle2 } from 'lucide-react'
 
 interface Trend {
   id: string
@@ -11,10 +11,15 @@ interface Trend {
   detail: string
   strength_score: number
   first_detected_at: string
+  metadata?: {
+    evidence?: string
+    is_baseline?: boolean
+  }
 }
 
 interface Props {
   trends: Trend[]
+  isBaseline?: boolean
 }
 
 const platformColor: Record<string, string> = {
@@ -39,7 +44,7 @@ function timeAgo(date: string) {
 
 type Filter = 'all' | 'emerging' | 'peak' | 'declining'
 
-export default function NicheTrendsFilter({ trends }: Props) {
+export default function NicheTrendsFilter({ trends, isBaseline }: Props) {
   const [filter, setFilter] = useState<Filter>('all')
   const filtered = filter === 'all' ? trends : trends.filter(t => t.status === filter)
 
@@ -67,6 +72,30 @@ export default function NicheTrendsFilter({ trends }: Props) {
 
   return (
     <div>
+      {/* Baseline vs comparative banner */}
+      {isBaseline ? (
+        <div style={{
+          display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 16px',
+          borderRadius: 10, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)',
+          color: '#f59e0b', fontSize: 13, marginBottom: 20,
+        }}>
+          <Info size={15} style={{ flexShrink: 0, marginTop: 1 }} />
+          <span>
+            <strong>Baseline scan</strong> — No historical comparison available yet.
+            Accuracy improves after 7+ days of data. Check back next week for week-over-week trends.
+          </span>
+        </div>
+      ) : (
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px',
+          borderRadius: 10, background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)',
+          color: '#10b981', fontSize: 13, marginBottom: 20,
+        }}>
+          <CheckCircle2 size={15} style={{ flexShrink: 0 }} />
+          <span><strong>Comparative analysis</strong> — Based on real data comparing this week vs last week.</span>
+        </div>
+      )}
+
       <div className="trends-filter-pills" style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
         {filters.map(f => {
           const active = filter === f.key
@@ -119,9 +148,14 @@ export default function NicheTrendsFilter({ trends }: Props) {
                     {trend.status}
                   </span>
                 </div>
-                <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 14 }}>
+                <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: trend.metadata?.evidence ? 8 : 14 }}>
                   {trend.detail}
                 </div>
+                {trend.metadata?.evidence && (
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic', marginBottom: 14, lineHeight: 1.5 }}>
+                    📎 {trend.metadata.evidence}
+                  </div>
+                )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <div style={{ flex: 1, height: 4, borderRadius: 4, background: 'var(--border)', overflow: 'hidden' }}>
                     <div style={{ width: `${pct}%`, height: '100%', borderRadius: 4, background: sc.text }} />

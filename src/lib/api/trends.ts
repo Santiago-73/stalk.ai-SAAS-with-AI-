@@ -1,4 +1,19 @@
 import { SupabaseClient } from '@supabase/supabase-js'
+import { createServiceClient } from '@/lib/supabase/service'
+
+// ── Snapshot comparison types ─────────────────────────────────────────────────
+
+interface TopicData {
+  topic: string
+  count: number
+  avg_views: number
+}
+
+interface NicheSnapshot {
+  top_topics: TopicData[]
+  total_videos_last_7d: number
+  avg_views_last_7d: number
+}
 
 // ── Gemini (same pattern as daily-digest) ────────────────────────────────────
 
@@ -50,54 +65,53 @@ export interface DetectedTrend {
     related_videos: string[]
     video_count: number
     avg_performance: number
+    evidence?: string
+    is_baseline?: boolean
   }
+}
+
+// ── Comparative snapshot helpers ─────────────────────────────────────────────
+
+async function fetchComparativeSnapshots(subjectId: string): Promise<{ current: NicheSnapshot | null; previous: NicheSnapshot | null }> {
+  const supabase = createServiceClient()
+  const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+
+  const { data } = await supabase
+    .from('niche_snapshots')
+    .select('top_topics, total_videos_last_7d, avg_views_last_7d, snapshot_date')
+    .eq('subject_id', subjectId)
+    .gte('snapshot_date', fourteenDaysAgo)
+    .order('snapshot_date', { ascending: false })
+    .limit(14)
+
+  if (!data || data.length < 2) return { current: data?.[0] ?? null, previous: null }
+  return { current: data[0], previous: data[data.length - 1] }
 }
 
 // ── Core AI detection ────────────────────────────────────────────────────────
 
-export async function detectTrends(videos: VideoForAnalysis[]): Promise<DetectedTrend[]> {
-  const prompt = `You are a trend detection AI for content creators. Analyze these YouTube videos from a specific niche and identify trending topics.
+export async function detectTrends(
+  videos: VideoForAnalysis[],
+  subjectId?: string,
+): Promise<DetectedTrend[]> {
+  let prompt: string
+  let isBaseline = true
 
-For each video you have: title, views, performance_ratio (views vs channel average, >2x means outperforming), tags, publish date, and channel name.
-
-VIDEOS DATA:
-${JSON.stringify(videos, null, 2)}
-
-YOUR TASK:
-1. Identify 3-8 trending TOPICS (not individual videos) based on:
-   - Topics that appear in multiple videos across different channels
-   - Topics where videos are outperforming (performance_ratio > 2x)
-   - Topics that are recent (published in last 7-14 days)
-   - Common themes, formats, or angles that are working
-
-2. For each topic, determine:
-   - topic: short name (2-5 words)
-   - strength_score: 0.0-1.0 (based on frequency, performance and recency)
-   - status: "emerging" (new, growing), "peak" (high activity now), or "declining" (was popular, fading)
-   - detail: one sentence explaining WHY this is trending and what a creator should do about it
-   - related_videos: list of video titles that contribute to this trend
-   - video_count: how many videos relate to this trend
-   - avg_performance: average performance_ratio of related videos
-
-3. Focus on ACTIONABLE insights. Don't just list topics — explain what's working and why.
-
-Respond ONLY with a JSON array, no markdown, no explanation:
-[
-  {
-    "topic": "...",
-    "strength_score": 0.85,
-    "status": "emerging",
-    "detail": "...",
-    "related_videos": ["...", "..."],
-    "video_count": 3,
-    "avg_performance": 2.4
+  if (subjectId) {
+    const { current, previous } = await fetchComparativeSnapshots(subjectId)
+    if (current && previous) {
+      isBaseline = false
+      prompt = buildComparativePrompt(videos, current, previous)
+    } else {
+      prompt = buildBaselinePrompt(videos)
+    }
+  } else {
+    prompt = buildBaselinePrompt(videos)
   }
-]`
 
   let raw = ''
   try {
     raw = await geminiGenerate(prompt)
-    // Strip markdown code fences if present
     const cleaned = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim()
     const parsed = JSON.parse(cleaned)
     if (!Array.isArray(parsed)) return []
@@ -114,12 +128,69 @@ Respond ONLY with a JSON array, no markdown, no explanation:
           related_videos: Array.isArray(t.related_videos) ? t.related_videos.slice(0, 10) : [],
           video_count: Number(t.video_count ?? 0),
           avg_performance: Number(t.avg_performance ?? 0),
+          evidence: t.evidence ? String(t.evidence).slice(0, 300) : undefined,
+          is_baseline: isBaseline,
         },
       }))
   } catch (err) {
     console.error('Trend parsing error:', err, '\nRaw:', raw.slice(0, 500))
     return []
   }
+}
+
+function buildComparativePrompt(
+  videos: VideoForAnalysis[],
+  current: NicheSnapshot,
+  previous: NicheSnapshot,
+): string {
+  const prevMap = new Map((previous.top_topics ?? []).map((t: { topic: string; count: number; avg_views: number }) => [t.topic, t]))
+  const currentTopics: { topic: string; count: number; avg_views: number; growthRate: number | null; change: string }[] = (current.top_topics ?? []).map((t: { topic: string; count: number; avg_views: number }) => {
+    const prev = prevMap.get(t.topic)
+    if (!prev) return { ...t, growthRate: null, change: 'new' }
+    const gr = prev.count > 0 ? Math.round(((t.count - prev.count) / prev.count) * 100) : 100
+    return { ...t, prevCount: prev.count, growthRate: gr, change: gr > 50 ? 'rising' : gr < -30 ? 'falling' : 'stable' }
+  })
+
+  const rising = currentTopics.filter(t => t.change === 'rising' || t.change === 'new')
+  const falling = currentTopics.filter(t => t.change === 'falling')
+
+  return `You are a content strategy analyst. Use REAL comparative data from the past 7 days vs previous 7 days to identify trends.
+
+TOPICS GROWING THIS WEEK vs LAST WEEK:
+${rising.map(t => `- "${t.topic}": ${t.count} videos this week${t.growthRate !== null ? ` (${t.growthRate > 0 ? '+' : ''}${t.growthRate}% vs last week)` : ' (NEW)'}, avg ${t.avg_views.toLocaleString()} views`).join('\n') || '(none)'}
+
+TOPICS DECLINING:
+${falling.map(t => `- "${t.topic}": ${t.growthRate}% drop in mentions`).join('\n') || '(none)'}
+
+WEEK OVERVIEW: ${current.total_videos_last_7d} videos published, avg ${current.avg_views_last_7d.toLocaleString()} views (vs ${previous.total_videos_last_7d} videos, avg ${previous.avg_views_last_7d.toLocaleString()} views last week)
+
+TOP PERFORMING VIDEOS THIS WEEK:
+${videos.slice(0, 12).map(v => `- "${v.title}" by ${v.channel_name} — ${v.views.toLocaleString()} views (${v.performance_ratio}x avg)`).join('\n')}
+
+Identify 3-7 trends. For each:
+- topic: specific name (2-5 words)
+- status: "emerging" (new or +50% growth), "peak" (dominant, stable), "declining" (-30%+ drop)
+- strength_score: 0.0–1.0 based on video count, view performance, and growth
+- detail: one actionable sentence for creators (specific, not generic)
+- evidence: one sentence citing specific videos or data that support this trend
+- related_videos: titles of videos that relate
+- video_count: number of related videos
+- avg_performance: average performance_ratio
+
+Respond ONLY with a JSON array, no markdown:
+[{"topic":"...","strength_score":0.85,"status":"emerging","detail":"...","evidence":"...","related_videos":["..."],"video_count":3,"avg_performance":2.4}]`
+}
+
+function buildBaselinePrompt(videos: VideoForAnalysis[]): string {
+  return `You are a content strategy analyst performing a BASELINE scan (no historical comparison available yet).
+
+TOP PERFORMING VIDEOS (last 30 days, ordered by performance):
+${videos.slice(0, 20).map(v => `- "${v.title}" by ${v.channel_name} — ${v.views.toLocaleString()} views (${v.performance_ratio}x channel avg), tags: ${(v.tags ?? []).slice(0, 4).join(', ')}`).join('\n')}
+
+Identify 3-6 content patterns. Since this is a baseline scan without historical data, mark all as "emerging" unless a pattern is clearly dominant (use "peak" only if 4+ videos cover the same topic with high performance).
+
+Respond ONLY with a JSON array, no markdown:
+[{"topic":"...","strength_score":0.8,"status":"emerging","detail":"...","evidence":"...","related_videos":["..."],"video_count":3,"avg_performance":2.1}]`
 }
 
 // ── Subject-level detection (shared by /detect and /detect-all) ──────────────
@@ -180,8 +251,8 @@ export async function detectTrendsForSubject(
     }
   })
 
-  // 4. Call AI
-  const detectedTrends = await detectTrends(videosForAnalysis)
+  // 4. Call AI (passes subjectId so comparative snapshots are used when available)
+  const detectedTrends = await detectTrends(videosForAnalysis, subjectId)
 
   // 5. Mark old trends as dead
   await supabase

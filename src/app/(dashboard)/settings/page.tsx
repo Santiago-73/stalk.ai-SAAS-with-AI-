@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { PLANS } from '@/lib/stripe'
 import { CreditCard, User, Check, ExternalLink } from 'lucide-react'
 import Link from 'next/link'
+import EmailPreferencesForm from '@/app/(dashboard)/_components/EmailPreferencesForm'
 
 export default async function SettingsPage() {
     const supabase = await createClient()
@@ -15,6 +16,7 @@ export default async function SettingsPage() {
 
     const currentPlan = profile?.plan ?? 'free'
     const planInfo = PLANS[currentPlan as keyof typeof PLANS]
+    const isPro = currentPlan === 'pro' || currentPlan === 'ultra'
 
     return (
         <div style={{ maxWidth: 700 }}>
@@ -116,6 +118,13 @@ export default async function SettingsPage() {
                     </Link>
                 )}
             </div>
+
+            {/* Email preferences */}
+            <EmailPreferencesForm
+                emailDigestEnabled={profile?.email_digest_enabled ?? true}
+                trendAlertsEnabled={profile?.trend_alerts_enabled ?? true}
+                isPro={isPro}
+            />
         </div>
     )
 }
