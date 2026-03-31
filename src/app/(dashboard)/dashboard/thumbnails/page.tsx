@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { ImageIcon } from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
 import ThumbnailInsights from '../../_components/ThumbnailInsights'
 
 interface ThumbnailAnalysis {
@@ -41,69 +42,131 @@ function TagPill({ label, color, bg }: { label: string; color: string; bg: strin
   )
 }
 
+interface VideoRow {
+  id: string
+  title: string
+  views: number | null
+  thumbnail_url: string
+  thumbnail_analysis: ThumbnailAnalysis | null
+  channel_id: string
+}
+
+function ThumbnailCard({ v, channelName, compact = false }: {
+  v: VideoRow
+  channelName: string
+  compact?: boolean
+}) {
+  const a = v.thumbnail_analysis
+  return (
+    <div style={{
+      background: 'var(--bg-card)', border: '1px solid var(--border)',
+      borderRadius: compact ? 10 : 12, overflow: 'hidden',
+      opacity: a ? 1 : 0.65,
+    }} className="thumbnail-card">
+      <div style={{ position: 'relative', aspectRatio: '16/9', background: '#0a0a1a' }}>
+        <Image src={v.thumbnail_url} alt={v.title} fill style={{ objectFit: 'cover' }} unoptimized />
+        {a?.score != null && <ScoreBadge score={a.score} />}
+      </div>
+      <div style={{ padding: compact ? '10px 12px' : '12px 14px' }}>
+        <p style={{
+          fontSize: compact ? 11 : 12, fontWeight: 600,
+          color: a ? 'var(--text-primary)' : 'var(--text-secondary)',
+          marginBottom: 4, lineHeight: 1.4,
+          display: '-webkit-box', WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical', overflow: 'hidden',
+        }}>
+          {v.title}
+        </p>
+        {!compact && a && (
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
+            {a.has_face && <TagPill label="face" color="#9d5cf6" bg="rgba(124,58,237,0.12)" />}
+            {a.has_text && <TagPill label="text" color="#60a5fa" bg="rgba(96,165,250,0.1)" />}
+            {a.emotional_tone && <TagPill label={a.emotional_tone} color="#f59e0b" bg="rgba(245,158,11,0.1)" />}
+          </div>
+        )}
+        {!compact && a?.strength && (
+          <p style={{ fontSize: 11, color: '#10b981', lineHeight: 1.4 }}>✓ {a.strength}</p>
+        )}
+        {!compact && a?.weakness && (
+          <p style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.4, marginTop: 3 }}>↑ {a.weakness}</p>
+        )}
+        {compact && a?.dominant_theme && (
+          <p style={{ fontSize: 10, color: 'var(--text-muted)' }}>{a.dominant_theme}</p>
+        )}
+        <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: compact ? 4 : 8 }}>
+          {channelName}{v.views ? ` · ${v.views.toLocaleString()} views` : ''}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export default async function ThumbnailsPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Videos with thumbnails (analyzed first, then rest)
   const { data: videosRaw } = await supabase
     .from('videos')
     .select('id, title, views, thumbnail_url, thumbnail_analysis, channel_id')
     .eq('user_id', user?.id ?? '')
     .not('thumbnail_url', 'is', null)
     .order('views', { ascending: false })
-    .limit(60)
+    .limit(80)
 
-  const videos = videosRaw ?? []
+  const videos = (videosRaw ?? []) as VideoRow[]
 
-  // Separate analyzed from unanalyzed
-  const analyzed = videos.filter(v => v.thumbnail_analysis)
-  const unanalyzed = videos.filter(v => !v.thumbnail_analysis)
-
-  // Channel names
+  // Channels with subject_id
   const channelIds = [...new Set(videos.map(v => v.channel_id).filter(Boolean))]
   const { data: channelsRaw } = await supabase
     .from('channels')
-    .select('id, name, avg_views_per_video')
+    .select('id, name, avg_views_per_video, subject_id')
     .in('id', channelIds.length ? channelIds : ['_'])
   const channelMap = new Map((channelsRaw ?? []).map(c => [c.id, c]))
 
-  // Top performers (analyzed, score >= 7)
-  const topPerformers = analyzed
-    .filter(v => {
-      const a = v.thumbnail_analysis as ThumbnailAnalysis
-      return (a?.score ?? 0) >= 7
-    })
-    .slice(0, 6)
+  // Subjects
+  const subjectIds = [...new Set((channelsRaw ?? []).map(c => c.subject_id).filter(Boolean))]
+  const { data: subjectsRaw } = await supabase
+    .from('subjects')
+    .select('id, name')
+    .in('id', subjectIds.length ? subjectIds : ['_'])
+  const subjectMap = new Map((subjectsRaw ?? []).map(s => [s.id, s]))
 
+  // Group videos by subject
+  const bySubject = new Map<string, VideoRow[]>()
+  const noSubject: VideoRow[] = []
+  for (const v of videos) {
+    const ch = channelMap.get(v.channel_id)
+    const sid = ch?.subject_id
+    if (sid) {
+      if (!bySubject.has(sid)) bySubject.set(sid, [])
+      bySubject.get(sid)!.push(v)
+    } else {
+      noSubject.push(v)
+    }
+  }
+
+  // Global stats
+  const analyzed = videos.filter(v => v.thumbnail_analysis)
+  const unanalyzed = videos.filter(v => !v.thumbnail_analysis)
   const avgScore = analyzed.length > 0
-    ? analyzed.reduce((sum, v) => {
-        const a = v.thumbnail_analysis as ThumbnailAnalysis
-        return sum + (a?.score ?? 0)
-      }, 0) / analyzed.length
+    ? analyzed.reduce((sum, v) => sum + (v.thumbnail_analysis?.score ?? 0), 0) / analyzed.length
     : 0
-
-  const withFace = analyzed.filter(v => (v.thumbnail_analysis as ThumbnailAnalysis)?.has_face).length
-  const withText = analyzed.filter(v => (v.thumbnail_analysis as ThumbnailAnalysis)?.has_text).length
+  const withFace = analyzed.filter(v => v.thumbnail_analysis?.has_face).length
+  const withText = analyzed.filter(v => v.thumbnail_analysis?.has_text).length
 
   return (
     <div>
       {/* Header */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-        marginBottom: 28, flexWrap: 'wrap', gap: 16,
-      }}>
-        <div>
-          <h1 style={{
-            fontSize: 26, fontWeight: 800, marginBottom: 6, letterSpacing: '-0.5px',
-            display: 'flex', alignItems: 'center', gap: 10,
-          }}>
-            <ImageIcon size={24} color="var(--accent-bright)" /> Thumbnails
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
-            AI analysis of what makes thumbnails perform in your niche
-          </p>
-        </div>
+      <div style={{ marginBottom: 28 }}>
+        <h1 style={{
+          fontSize: 26, fontWeight: 800, marginBottom: 6, letterSpacing: '-0.5px',
+          display: 'flex', alignItems: 'center', gap: 10,
+        }}>
+          <ImageIcon size={24} color="var(--accent-bright)" /> Thumbnails
+        </h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
+          AI analysis of what makes thumbnails perform in your niche
+        </p>
       </div>
 
       {/* Stats row */}
@@ -127,163 +190,105 @@ export default async function ThumbnailsPage() {
         </div>
       )}
 
-      {/* AI Insights section */}
+      {/* AI Insights — persisted in localStorage */}
       <div style={{
         background: 'var(--bg-card)', border: '1px solid var(--border)',
-        borderRadius: 16, padding: '20px 24px', marginBottom: 32,
+        borderRadius: 16, padding: '20px 24px', marginBottom: 36,
       }}>
         <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>AI Insights</h2>
-        <ThumbnailInsights initialInsights={null} />
+        <ThumbnailInsights />
       </div>
 
-      {/* Top performers */}
-      {topPerformers.length > 0 && (
-        <div style={{ marginBottom: 36 }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>
-            Top performers
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 400, marginLeft: 8 }}>score ≥ 7</span>
-          </h2>
-          <div className="thumbnails-grid">
-            {topPerformers.map(v => {
-              const a = v.thumbnail_analysis as ThumbnailAnalysis
-              const ch = channelMap.get(v.channel_id)
-              return (
-                <div key={v.id} style={{
-                  background: 'var(--bg-card)', border: '1px solid var(--border)',
-                  borderRadius: 12, overflow: 'hidden',
-                  transition: 'border-color 0.15s',
-                }} className="thumbnail-card">
-                  <div style={{ position: 'relative', aspectRatio: '16/9', background: '#0a0a1a' }}>
-                    <Image
-                      src={v.thumbnail_url}
-                      alt={v.title}
-                      fill
-                      style={{ objectFit: 'cover' }}
-                      unoptimized
-                    />
-                    {a?.score != null && <ScoreBadge score={a.score} />}
-                  </div>
-                  <div style={{ padding: '12px 14px' }}>
-                    <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {v.title}
-                    </p>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-                      {a?.has_face && <TagPill label="face" color="#9d5cf6" bg="rgba(124,58,237,0.12)" />}
-                      {a?.has_text && <TagPill label="text" color="#60a5fa" bg="rgba(96,165,250,0.1)" />}
-                      {a?.emotional_tone && <TagPill label={a.emotional_tone} color="#f59e0b" bg="rgba(245,158,11,0.1)" />}
-                    </div>
-                    {a?.strength && (
-                      <p style={{ fontSize: 11, color: '#10b981', lineHeight: 1.4 }}>
-                        ✓ {a.strength}
-                      </p>
-                    )}
-                    {a?.weakness && (
-                      <p style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.4, marginTop: 4 }}>
-                        ↑ {a.weakness}
-                      </p>
-                    )}
-                    {ch && (
-                      <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 8 }}>
-                        {ch.name} · {(v.views ?? 0).toLocaleString()} views
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
+      {/* Subjects */}
+      {[...bySubject.entries()].map(([sid, svids]) => {
+        const subject = subjectMap.get(sid)
+        const sAnalyzed = svids.filter(v => v.thumbnail_analysis)
+        const sPending = svids.filter(v => !v.thumbnail_analysis)
+        const sTop = sAnalyzed.filter(v => (v.thumbnail_analysis?.score ?? 0) >= 7).slice(0, 6)
 
-      {/* All analyzed thumbnails */}
-      {analyzed.length > 0 && (
-        <div style={{ marginBottom: 36 }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>
-            All analyzed
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 400, marginLeft: 8 }}>{analyzed.length} thumbnails</span>
-          </h2>
-          <div className="thumbnails-grid-all">
-            {analyzed.map(v => {
-              const a = v.thumbnail_analysis as ThumbnailAnalysis
-              const ch = channelMap.get(v.channel_id)
-              return (
-                <div key={v.id} style={{
-                  background: 'var(--bg-card)', border: '1px solid var(--border)',
-                  borderRadius: 10, overflow: 'hidden',
-                }} className="thumbnail-card">
-                  <div style={{ position: 'relative', aspectRatio: '16/9', background: '#0a0a1a' }}>
-                    <Image
-                      src={v.thumbnail_url}
-                      alt={v.title}
-                      fill
-                      style={{ objectFit: 'cover' }}
-                      unoptimized
-                    />
-                    {a?.score != null && <ScoreBadge score={a.score} />}
-                  </div>
-                  <div style={{ padding: '10px 12px' }}>
-                    <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {v.title}
-                    </p>
-                    {a?.dominant_theme && (
-                      <p style={{ fontSize: 10, color: 'var(--text-muted)' }}>{a.dominant_theme}</p>
-                    )}
-                    {ch && (
-                      <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{ch.name}</p>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
+        return (
+          <div key={sid} style={{ marginBottom: 48 }}>
+            {/* Subject header */}
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 10,
+              marginBottom: 20, paddingBottom: 12,
+              borderBottom: '1px solid var(--border)',
+            }}>
+              <div style={{
+                width: 8, height: 8, borderRadius: '50%',
+                background: 'var(--accent-bright)', flexShrink: 0,
+              }} />
+              <Link href={`/dashboard/subjects/${sid}`} style={{
+                fontSize: 18, fontWeight: 700, color: 'var(--text-primary)',
+                textDecoration: 'none',
+              }}>
+                {subject?.name ?? 'Subject'}
+              </Link>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                {sAnalyzed.length} analyzed · {sPending.length} pending
+              </span>
+            </div>
 
-      {/* Unanalyzed */}
-      {unanalyzed.length > 0 && (
-        <div>
-          <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>
-            Pending analysis
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 400, marginLeft: 8 }}>{unanalyzed.length} thumbnails</span>
-          </h2>
-          <div className="thumbnails-grid-all">
-            {unanalyzed.map(v => {
-              const ch = channelMap.get(v.channel_id)
-              return (
-                <div key={v.id} style={{
-                  background: 'var(--bg-card)', border: '1px solid var(--border)',
-                  borderRadius: 10, overflow: 'hidden', opacity: 0.7,
-                }}>
-                  <div style={{ position: 'relative', aspectRatio: '16/9', background: '#0a0a1a' }}>
-                    <Image
-                      src={v.thumbnail_url}
-                      alt={v.title}
-                      fill
-                      style={{ objectFit: 'cover' }}
-                      unoptimized
+            {/* Top performers for this subject */}
+            {sTop.length > 0 && (
+              <div style={{ marginBottom: 24 }}>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 12 }}>
+                  Top performers (score ≥ 7)
+                </p>
+                <div className="thumbnails-grid">
+                  {sTop.map(v => (
+                    <ThumbnailCard
+                      key={v.id}
+                      v={v}
+                      channelName={channelMap.get(v.channel_id)?.name ?? ''}
                     />
-                  </div>
-                  <div style={{ padding: '10px 12px' }}>
-                    <p style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {v.title}
-                    </p>
-                    {ch && (
-                      <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{ch.name}</p>
-                    )}
-                  </div>
+                  ))}
                 </div>
-              )
-            })}
+              </div>
+            )}
+
+            {/* All videos for this subject (compact) */}
+            {svids.length > sTop.length && (
+              <div>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 12 }}>
+                  All thumbnails
+                </p>
+                <div className="thumbnails-grid-all">
+                  {svids.filter(v => !sTop.includes(v)).map(v => (
+                    <ThumbnailCard
+                      key={v.id}
+                      v={v}
+                      channelName={channelMap.get(v.channel_id)?.name ?? ''}
+                      compact
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )
+      })}
+
+      {/* Videos with no subject (fallback) */}
+      {noSubject.length > 0 && (
+        <div style={{ marginBottom: 36 }}>
+          <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>Other</h2>
+          <div className="thumbnails-grid-all">
+            {noSubject.map(v => (
+              <ThumbnailCard
+                key={v.id}
+                v={v}
+                channelName={channelMap.get(v.channel_id)?.name ?? ''}
+                compact
+              />
+            ))}
           </div>
         </div>
       )}
 
       {/* Empty state */}
       {videos.length === 0 && (
-        <div style={{
-          textAlign: 'center', padding: '80px 20px',
-          color: 'var(--text-muted)',
-        }}>
+        <div style={{ textAlign: 'center', padding: '80px 20px', color: 'var(--text-muted)' }}>
           <ImageIcon size={48} style={{ opacity: 0.3, marginBottom: 16 }} />
           <p style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>No thumbnails yet</p>
           <p style={{ fontSize: 14 }}>Add YouTube channels to your subjects to start collecting thumbnails</p>

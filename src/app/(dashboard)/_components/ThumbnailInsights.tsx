@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { CheckCircle2, XCircle, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { CheckCircle2, XCircle, Lightbulb, ChevronDown, ChevronUp, Sparkles } from 'lucide-react'
 import AnalyzeThumbnailsButton from './AnalyzeThumbnailsButton'
 
 interface Insights {
@@ -17,49 +17,81 @@ interface Insights {
   }
 }
 
-interface Props {
-  initialInsights?: Insights | null
+interface StoredData {
+  insights: Insights
+  analyzed_at: string
+  count: number
 }
 
-export default function ThumbnailInsights({ initialInsights }: Props) {
-  const [insights, setInsights] = useState<Insights | null>(initialInsights ?? null)
-  const [analyzedCount, setAnalyzedCount] = useState(0)
+const STORAGE_KEY = 'stalkai_thumbnail_insights'
+
+function formatDate(iso: string) {
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      day: 'numeric', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    })
+  } catch {
+    return iso
+  }
+}
+
+export default function ThumbnailInsights() {
+  const [stored, setStored] = useState<StoredData | null>(null)
   const [expanded, setExpanded] = useState(true)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      if (raw) setStored(JSON.parse(raw))
+    } catch { /* ignore */ }
+    setMounted(true)
+  }, [])
 
   function handleInsights(ins: Insights, count: number) {
-    setInsights(ins)
-    setAnalyzedCount(count)
+    const data: StoredData = { insights: ins, analyzed_at: new Date().toISOString(), count }
+    setStored(data)
     setExpanded(true)
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)) } catch { /* ignore */ }
   }
+
+  const insights = stored?.insights ?? null
 
   return (
     <div>
+      {/* Toolbar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: insights ? 16 : 0, flexWrap: 'wrap' }}>
         <AnalyzeThumbnailsButton onInsights={handleInsights} />
-        {insights && analyzedCount > 0 && (
-          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            {analyzedCount} thumbnails analyzed
-          </span>
-        )}
-        {insights && (
-          <button
-            onClick={() => setExpanded(v => !v)}
-            style={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12,
-            }}
-          >
-            {expanded ? <><ChevronUp size={14} /> Hide insights</> : <><ChevronDown size={14} /> Show insights</>}
-          </button>
+
+        {mounted && insights && (
+          <>
+            {stored?.analyzed_at && (
+              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                Last analyzed: {formatDate(stored.analyzed_at)}
+                {stored.count > 0 && ` · ${stored.count} thumbnails`}
+              </span>
+            )}
+            <button
+              onClick={() => setExpanded(v => !v)}
+              style={{
+                background: 'none', border: 'none', cursor: 'pointer',
+                color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12,
+              }}
+            >
+              {expanded ? <><ChevronUp size={14} /> Hide</> : <><ChevronDown size={14} /> Show insights</>}
+            </button>
+          </>
         )}
       </div>
 
-      {insights && expanded && (
+      {/* Insights grid */}
+      {mounted && insights && expanded && (
         <div className="thumbnails-insights-grid">
           {/* What works */}
           {insights.what_works?.length > 0 && (
             <div style={{
-              background: 'var(--bg-card)', border: '1px solid var(--border)',
+              background: 'var(--bg-secondary)', border: '1px solid var(--border)',
               borderRadius: 12, padding: '16px 20px',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#10b981', fontWeight: 700, fontSize: 13 }}>
@@ -78,7 +110,7 @@ export default function ThumbnailInsights({ initialInsights }: Props) {
           {/* What to avoid */}
           {insights.what_to_avoid?.length > 0 && (
             <div style={{
-              background: 'var(--bg-card)', border: '1px solid var(--border)',
+              background: 'var(--bg-secondary)', border: '1px solid var(--border)',
               borderRadius: 12, padding: '16px 20px',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#f87171', fontWeight: 700, fontSize: 13 }}>
@@ -97,7 +129,7 @@ export default function ThumbnailInsights({ initialInsights }: Props) {
           {/* Tips */}
           {insights.tips?.length > 0 && (
             <div style={{
-              background: 'var(--bg-card)', border: '1px solid var(--border)',
+              background: 'var(--bg-secondary)', border: '1px solid var(--border)',
               borderRadius: 12, padding: '16px 20px',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#f59e0b', fontWeight: 700, fontSize: 13 }}>
@@ -116,11 +148,11 @@ export default function ThumbnailInsights({ initialInsights }: Props) {
           {/* Top performer patterns */}
           {insights.patterns?.top_performers && (
             <div style={{
-              background: 'var(--bg-card)', border: '1px solid rgba(124,58,237,0.3)',
+              background: 'var(--bg-secondary)', border: '1px solid rgba(124,58,237,0.3)',
               borderRadius: 12, padding: '16px 20px',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: 'var(--accent-bright)', fontWeight: 700, fontSize: 13 }}>
-                Top performer patterns
+                <Sparkles size={16} /> Top performer patterns
               </div>
               {insights.patterns.top_performers.title_style && (
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 10, lineHeight: 1.5 }}>
@@ -130,7 +162,7 @@ export default function ThumbnailInsights({ initialInsights }: Props) {
               )}
               {insights.patterns.top_performers.common_topics?.length ? (
                 <div style={{ marginBottom: 10 }}>
-                  <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Topics</p>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Topics</p>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {insights.patterns.top_performers.common_topics.map((t, i) => (
                       <span key={i} style={{
@@ -144,7 +176,7 @@ export default function ThumbnailInsights({ initialInsights }: Props) {
               ) : null}
               {insights.patterns.top_performers.emotional_tone?.length ? (
                 <div>
-                  <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Tone</p>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Tone</p>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {insights.patterns.top_performers.emotional_tone.map((t, i) => (
                       <span key={i} style={{
