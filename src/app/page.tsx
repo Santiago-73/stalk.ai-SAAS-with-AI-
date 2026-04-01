@@ -1,10 +1,11 @@
 'use client'
 
 import Link from 'next/link'
+import NextImage from 'next/image'
 import {
   Eye, Youtube, MessageSquare, TrendingUp,
   Check, ArrowRight, Radio, Sparkles, Tv, Search,
-  UserPlus, BarChart3, Image, Target, ChevronDown,
+  UserPlus, BarChart3, ImageIcon, Target, ChevronDown,
 } from 'lucide-react'
 import PricingLink from './_components/PricingLink'
 import HeroMockup from './_components/landing/HeroMockup'
@@ -403,7 +404,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 24 }} className="lp-features-2col">
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
             {[
               {
                 tag: 'TREND DETECTION',
@@ -411,7 +412,10 @@ export default function HomePage() {
                 title: 'Spot trends before they peak',
                 desc: 'Week-over-week comparison detects topics that are genuinely rising (+50%), peaking, or fading. Not guesses — real data with cited evidence.',
                 stat: { val: 'Week-over-week', rest: 'comparative analysis' },
-                color: '#ff4444'
+                color: '#ff4444',
+                img: '/screenshots/trends.png',
+                imgAlt: 'Stalk-AI trend detection showing emerging and peak topics with strength scores',
+                reverse: false,
               },
               {
                 tag: 'CHANNEL INTELLIGENCE',
@@ -419,15 +423,21 @@ export default function HomePage() {
                 title: 'Deep-dive any channel',
                 desc: 'Subscriber growth charts, avg views, 30-day performance — per channel. Each video gets a performance badge: 🔥 viral, ↑ above avg, ↓ below avg.',
                 stat: { val: 'Per-video', rest: 'performance badges' },
-                color: '#10b981'
+                color: '#10b981',
+                img: '/screenshots/channels.png',
+                imgAlt: 'Stalk-AI channel intelligence showing subscriber growth, avg views and 30-day growth badges',
+                reverse: true,
               },
               {
                 tag: 'THUMBNAIL ANALYSIS',
-                icon: <Image size={20} />,
+                icon: <ImageIcon size={20} />,
                 title: 'See which thumbnails win clicks',
                 desc: 'AI analyzes the visual patterns behind top-performing thumbnails: colors, faces, text placement, composition. Learn what drives CTR.',
                 stat: { val: 'Patterns', rest: 'across your entire niche' },
-                color: '#9146ff'
+                color: '#9146ff',
+                img: '/screenshots/thumbnails.png',
+                imgAlt: 'Stalk-AI thumbnail analysis showing AI insights, what works vs what to avoid, and top performer patterns',
+                reverse: false,
               },
               {
                 tag: 'AI INSIGHTS',
@@ -435,36 +445,68 @@ export default function HomePage() {
                 title: 'Actionable, not just informational',
                 desc: 'Every insight comes with context: why it matters, what you can do about it, and how much opportunity exists. No vanity metrics.',
                 stat: { val: 'Daily', rest: 'personalized digests' },
-                color: '#7B61FF'
+                color: '#7B61FF',
+                img: '/screenshots/dashboard.png',
+                imgAlt: 'Stalk-AI morning briefing dashboard with KPIs, top trends and latest digest',
+                reverse: true,
               },
             ].map((f, i) => (
-              <RevealSection key={i} delay={i * 100}>
-                <div className="card" style={{
-                  padding: 36, position: 'relative', overflow: 'hidden',
-                  borderTop: `2px solid transparent`,
-                  transition: 'border-color 0.3s ease'
-                }}
-                  onMouseEnter={(e) => (e.currentTarget.style.borderTopColor = f.color)}
-                  onMouseLeave={(e) => (e.currentTarget.style.borderTopColor = 'transparent')}
+              <RevealSection key={i} delay={100}>
+                <div
+                  className={`lp-feature-row${f.reverse ? ' lp-feature-row-reverse' : ''}`}
+                  style={{
+                    display: 'flex',
+                    flexDirection: f.reverse ? 'row-reverse' : 'row',
+                    gap: 64,
+                    alignItems: 'center',
+                    padding: '72px 0',
+                    borderBottom: i < 3 ? '1px solid var(--border)' : 'none',
+                  }}
                 >
-                  <p className="mono" style={{
-                    fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.1em', marginBottom: 16
-                  }}>
-                    {f.tag}
-                  </p>
-                  <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 12, letterSpacing: '-0.5px' }}>
-                    {f.title}
-                  </h3>
-                  <p style={{ color: 'var(--text-secondary)', lineHeight: 1.75, fontSize: 15, marginBottom: 20 }}>
-                    {f.desc}
-                  </p>
-                  <div className="mono" style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                    fontSize: 11, color: 'var(--text-muted)', padding: '6px 12px',
-                    background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-                    borderRadius: 8
-                  }}>
-                    <span style={{ color: '#a78bfa', fontWeight: 700 }}>{f.stat.val}</span> {f.stat.rest}
+                  {/* Text */}
+                  <div style={{ flex: '1 1 0', minWidth: 0 }}>
+                    <p className="mono" style={{
+                      fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.1em', marginBottom: 16
+                    }}>
+                      {f.tag}
+                    </p>
+                    <h3 style={{ fontSize: 'clamp(22px, 2.5vw, 30px)', fontWeight: 700, marginBottom: 16, letterSpacing: '-0.5px', lineHeight: 1.2 }}>
+                      {f.title}
+                    </h3>
+                    <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8, fontSize: 16, marginBottom: 24, maxWidth: 440 }}>
+                      {f.desc}
+                    </p>
+                    <div className="mono" style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 6,
+                      fontSize: 11, color: 'var(--text-muted)', padding: '6px 12px',
+                      background: 'var(--bg-secondary)', border: '1px solid var(--border)',
+                      borderRadius: 8
+                    }}>
+                      <span style={{ color: '#a78bfa', fontWeight: 700 }}>{f.stat.val}</span> {f.stat.rest}
+                    </div>
+                  </div>
+
+                  {/* Screenshot */}
+                  <div style={{ flex: '0 0 52%', maxWidth: '52%' }}>
+                    <NextImage
+                      src={f.img}
+                      alt={f.imgAlt}
+                      width={900}
+                      height={560}
+                      quality={90}
+                      priority={i === 0}
+                      style={{
+                        width: '100%',
+                        height: 'auto',
+                        borderRadius: 14,
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        boxShadow: '0 4px 6px -1px rgba(0,0,0,0.3), 0 24px 48px -8px rgba(0,0,0,0.5)',
+                        display: 'block',
+                        transition: 'transform 0.3s ease',
+                      }}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1.02)' }}
+                      onMouseLeave={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1)' }}
+                    />
                   </div>
                 </div>
               </RevealSection>

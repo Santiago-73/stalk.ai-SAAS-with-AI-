@@ -364,6 +364,14 @@ body::after {
   .lp-comparison-grid {
     grid-template-columns: 1fr !important;
   }
+  .lp-feature-row {
+    flex-direction: column !important;
+    padding: 40px 0 !important;
+    gap: 28px !important;
+  }
+  .lp-feature-row.lp-feature-row-reverse {
+    flex-direction: column !important;
+  }
   .lp-pricing-grid {
     grid-template-columns: 1fr !important;
   }
