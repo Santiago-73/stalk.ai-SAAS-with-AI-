@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import {
   TrendingUp, Users, Flame, Bell, BellRing,
-  ArrowRight, RefreshCw, ImageIcon,
+  ArrowRight, RefreshCw, ImageIcon, BookOpen,
 } from 'lucide-react'
 import Link from 'next/link'
 import DetectTrendsButton from '../../../_components/DetectTrendsButton'
@@ -27,10 +27,21 @@ function timeAgo(date: string) {
   return `${Math.floor(h / 24)}d ago`
 }
 
+function formatDate(date: string) {
+  return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
 function formatViews(n: number) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
   if (n >= 1_000) return `${Math.floor(n / 1_000)}K`
   return String(n)
+}
+
+function getGreeting() {
+  const hour = new Date().getUTCHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 18) return 'Good afternoon'
+  return 'Good evening'
 }
 
 export default async function NicheOverviewPage({ params }: { params: Promise<{ nicheId: string }> }) {
@@ -90,6 +101,39 @@ export default async function NicheOverviewPage({ params }: { params: Promise<{ 
     .order('created_at', { ascending: false })
     .limit(4)
 
+  // Thumbnail stats
+  let thumbnailStats = { count: 0, avgScore: 0, topThumbnail: null as any }
+  if (channelIds.length > 0) {
+    const { data: thumbVideos } = await supabase
+      .from('videos')
+      .select('id, title, thumbnail_url, thumbnail_analysis, views')
+      .eq('user_id', userId)
+      .in('channel_id', channelIds)
+      .not('thumbnail_analysis', 'is', null)
+    const withScore = (thumbVideos ?? []).filter(
+      (v: any) => v.thumbnail_analysis?.score != null
+    )
+    thumbnailStats.count = withScore.length
+    if (withScore.length > 0) {
+      thumbnailStats.avgScore =
+        withScore.reduce((sum: number, v: any) => sum + (v.thumbnail_analysis?.score ?? 0), 0) /
+        withScore.length
+      thumbnailStats.topThumbnail = [...withScore].sort(
+        (a: any, b: any) => (b.thumbnail_analysis?.score ?? 0) - (a.thumbnail_analysis?.score ?? 0)
+      )[0]
+    }
+  }
+
+  // Latest digest for this niche
+  const { data: digestRows } = await supabase
+    .from('digests')
+    .select('id, content, created_at, source_name')
+    .eq('subject_id', nicheId)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+  const latestDigest = digestRows?.[0] ?? null
+
   const channelMap = new Map((channels ?? []).map(c => [c.id, c]))
   for (const v of videos) {
     const ch = channelMap.get(v.channel_id)
@@ -98,6 +142,8 @@ export default async function NicheOverviewPage({ params }: { params: Promise<{ 
   }
 
   const activeTrends = (trends ?? []).filter(t => t.status !== 'declining')
+  const emergingTrends = (trends ?? []).filter(t => t.status === 'emerging')
+  const topTrend = (trends ?? [])[0] ?? null
   const unreadAlerts = (alerts ?? []).filter(a => !a.read_at).length
 
   const thumbGradients = [
@@ -108,31 +154,38 @@ export default async function NicheOverviewPage({ params }: { params: Promise<{ 
     'linear-gradient(135deg, #0a1a2a, #1a0a2a)',
   ]
 
+  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+
   return (
     <div>
-      {/* Header */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-        marginBottom: 28, flexWrap: 'wrap', gap: 16,
-      }}>
-        <div>
-          <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 6, letterSpacing: '-0.5px' }}>
-            {subject.name}
-          </h1>
-          {subject.description && (
-            <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{subject.description}</p>
-          )}
-        </div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <DetectTrendsButton subjectId={nicheId} />
-          <Link href={`/dashboard/niche/${nicheId}/channels`} className="btn-primary" style={{ padding: '9px 18px', fontSize: 13 }}>
-            <RefreshCw size={14} /> Manage channels
-          </Link>
+      {/* Greeting */}
+      <div style={{ marginBottom: 28 }}>
+        <p className="mono" style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 6 }}>
+          {getGreeting()} · {today}
+        </p>
+        <div style={{
+          display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
+          flexWrap: 'wrap', gap: 16,
+        }}>
+          <div>
+            <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 4, letterSpacing: '-0.5px' }}>
+              {subject.name}
+            </h1>
+            {subject.description && (
+              <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{subject.description}</p>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <DetectTrendsButton subjectId={nicheId} lastTrendAt={topTrend?.first_detected_at ?? null} />
+            <Link href={`/dashboard/niche/${nicheId}/channels`} className="btn-primary" style={{ padding: '9px 18px', fontSize: 13 }}>
+              <RefreshCw size={14} /> Manage channels
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* KPI cards */}
-      <div className="dash-kpi-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 28 }}>
+      {/* KPI cards — 4 columns */}
+      <div className="dash-kpi-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 28 }}>
         {[
           {
             label: 'Channels', value: channelCount ?? 0,
@@ -143,8 +196,16 @@ export default async function NicheOverviewPage({ params }: { params: Promise<{ 
           {
             label: 'Active Trends', value: activeTrends.length,
             icon: <TrendingUp size={18} />, color: '#10b981',
-            sub: `${(trends ?? []).filter(t => t.status === 'emerging').length} emerging`,
+            sub: `${emergingTrends.length} emerging`,
             href: `/dashboard/niche/${nicheId}/trends`,
+          },
+          {
+            label: 'Thumbnails', value: thumbnailStats.count,
+            icon: <ImageIcon size={18} />, color: '#9146ff',
+            sub: thumbnailStats.count > 0
+              ? `avg ${thumbnailStats.avgScore.toFixed(1)}/10`
+              : 'none analyzed',
+            href: `/dashboard/niche/${nicheId}/thumbnails`,
           },
           {
             label: 'Alerts', value: unreadAlerts,
@@ -192,7 +253,8 @@ export default async function NicheOverviewPage({ params }: { params: Promise<{ 
             </div>
             {(trends ?? []).length === 0 ? (
               <div style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                No trends detected yet. Add channels and use &quot;Detect Trends&quot;.
+                No trends detected yet.{' '}
+                <span style={{ color: 'var(--accent-bright)' }}>Use &quot;Refresh Trends&quot; above to start.</span>
               </div>
             ) : (
               <div>
@@ -293,6 +355,47 @@ export default async function NicheOverviewPage({ params }: { params: Promise<{ 
         {/* Right column */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
+          {/* Latest Digest */}
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <BookOpen size={16} color="#a78bfa" />
+                <span style={{ fontWeight: 700, fontSize: 14 }}>Latest Digest</span>
+              </div>
+              <Link href={`/dashboard/digests`} className="mono" style={{ fontSize: 11, color: 'var(--accent-bright)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
+                All digests <ArrowRight size={11} />
+              </Link>
+            </div>
+            {latestDigest ? (
+              <div style={{ padding: '14px 18px' }}>
+                <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 8 }}>
+                  {formatDate(latestDigest.created_at)}
+                  {latestDigest.source_name && ` · ${latestDigest.source_name}`}
+                </div>
+                <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 12,
+                  display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                }}>
+                  {latestDigest.content}
+                </p>
+                <Link href={`/dashboard/digest`} className="mono" style={{
+                  fontSize: 11, color: 'var(--accent-bright)', textDecoration: 'none',
+                  display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600,
+                }}>
+                  Read full digest <ArrowRight size={11} />
+                </Link>
+              </div>
+            ) : (
+              <div style={{ padding: '24px 18px', textAlign: 'center' }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 12 }}>
+                  No digest generated yet.
+                </p>
+                <Link href={`/dashboard/digest`} className="btn-secondary" style={{ fontSize: 12, padding: '7px 14px' }}>
+                  Generate first digest →
+                </Link>
+              </div>
+            )}
+          </div>
+
           {/* Alerts */}
           <div id="alerts" className="card" style={{ padding: 0, overflow: 'hidden' }}>
             <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -367,7 +470,7 @@ export default async function NicheOverviewPage({ params }: { params: Promise<{ 
             </div>
           )}
 
-          {/* Thumbnails teaser */}
+          {/* Thumbnails insight */}
           <div className="card" style={{
             padding: 20, overflow: 'hidden',
             background: 'linear-gradient(135deg, rgba(124,58,237,0.08) 0%, rgba(232,121,249,0.04) 100%)',
@@ -377,14 +480,46 @@ export default async function NicheOverviewPage({ params }: { params: Promise<{ 
               <ImageIcon size={16} color="var(--accent-bright)" />
               <span style={{ fontWeight: 700, fontSize: 14 }}>Thumbnail Insights</span>
             </div>
-            <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 14 }}>
-              Analyze what makes thumbnails perform in your niche.
-            </p>
+            {thumbnailStats.count > 0 ? (
+              <>
+                <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
+                  <div style={{ flex: 1, background: 'var(--bg-secondary)', borderRadius: 10, padding: '10px 12px', border: '1px solid var(--border)' }}>
+                    <div style={{ fontSize: 20, fontWeight: 800, color: '#a78bfa', letterSpacing: '-0.5px' }}>
+                      {thumbnailStats.avgScore.toFixed(1)}
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 400 }}>/10</span>
+                    </div>
+                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>avg score</div>
+                  </div>
+                  <div style={{ flex: 1, background: 'var(--bg-secondary)', borderRadius: 10, padding: '10px 12px', border: '1px solid var(--border)' }}>
+                    <div style={{ fontSize: 20, fontWeight: 800, color: '#f59e0b', letterSpacing: '-0.5px' }}>
+                      {thumbnailStats.count}
+                    </div>
+                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>analyzed</div>
+                  </div>
+                </div>
+                {thumbnailStats.topThumbnail && (
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.4 }}>
+                    🏆 Top:{' '}
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      {thumbnailStats.topThumbnail.title?.slice(0, 40)}…
+                    </span>
+                    {' '}
+                    <span style={{ color: '#10b981', fontWeight: 700 }}>
+                      {thumbnailStats.topThumbnail.thumbnail_analysis?.score?.toFixed(1)}/10
+                    </span>
+                  </div>
+                )}
+              </>
+            ) : (
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 14 }}>
+                Analyze what makes thumbnails perform in your niche.
+              </p>
+            )}
             <Link href={`/dashboard/niche/${nicheId}/thumbnails`} className="mono" style={{
               fontSize: 12, color: 'var(--accent-bright)', textDecoration: 'none',
               display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600,
             }}>
-              View thumbnails <ArrowRight size={12} />
+              {thumbnailStats.count > 0 ? 'View full analysis' : 'Analyze thumbnails'} <ArrowRight size={12} />
             </Link>
           </div>
         </div>
