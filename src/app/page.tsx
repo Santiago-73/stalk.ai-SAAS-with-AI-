@@ -487,26 +487,41 @@ export default function HomePage() {
                   </div>
 
                   {/* Screenshot */}
-                  <div style={{ flex: '0 0 52%', maxWidth: '52%' }}>
-                    <NextImage
-                      src={f.img}
-                      alt={f.imgAlt}
-                      width={900}
-                      height={560}
-                      quality={90}
-                      priority={i === 0}
-                      style={{
-                        width: '100%',
-                        height: 'auto',
-                        borderRadius: 14,
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        boxShadow: '0 4px 6px -1px rgba(0,0,0,0.3), 0 24px 48px -8px rgba(0,0,0,0.5)',
-                        display: 'block',
-                        transition: 'transform 0.3s ease',
-                      }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1.02)' }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1)' }}
-                    />
+                  <div style={{
+                    flex: '0 0 52%', maxWidth: '52%',
+                    borderRadius: 14,
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    boxShadow: '0 4px 6px -1px rgba(0,0,0,0.3), 0 24px 48px -8px rgba(0,0,0,0.5)',
+                    overflow: 'hidden',
+                    position: 'relative',
+                  }}>
+                    {/* Top part of screenshot, cropped to 16:10 */}
+                    <div style={{ position: 'relative', aspectRatio: '16/10', overflow: 'hidden' }}>
+                      <NextImage
+                        src={f.img}
+                        alt={f.imgAlt}
+                        width={1200}
+                        height={750}
+                        quality={90}
+                        priority={i === 0}
+                        style={{
+                          width: '100%',
+                          height: 'auto',
+                          display: 'block',
+                          objectFit: 'cover',
+                          objectPosition: 'top',
+                          transition: 'transform 0.4s ease',
+                        }}
+                        onMouseEnter={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1.03)' }}
+                        onMouseLeave={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1)' }}
+                      />
+                      {/* Fade bottom edge */}
+                      <div style={{
+                        position: 'absolute', bottom: 0, left: 0, right: 0, height: '35%',
+                        background: 'linear-gradient(to bottom, transparent, var(--bg-primary))',
+                        pointerEvents: 'none',
+                      }} />
+                    </div>
                   </div>
                 </div>
               </RevealSection>
