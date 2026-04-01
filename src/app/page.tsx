@@ -8,8 +8,6 @@ import {
 } from 'lucide-react'
 import PricingLink from './_components/PricingLink'
 import HeroMockup from './_components/landing/HeroMockup'
-import DemoModal from './_components/landing/DemoModal'
-import MarqueeSection from './_components/landing/MarqueeSection'
 import RevealSection from './_components/landing/RevealSection'
 import TestimonialsSection from './_components/landing/TestimonialsSection'
 
@@ -108,11 +106,13 @@ export default function HomePage() {
             <Link href="/login" className="btn-primary animate-pulse-glow" style={{ fontSize: 16, padding: '15px 32px' }}>
               Start free — no credit card <ArrowRight size={16} />
             </Link>
-            <DemoModal />
+            <a href="#how-it-works" className="btn-secondary" style={{ fontSize: 16, padding: '15px 28px' }}>
+              See how it works →
+            </a>
           </div>
 
           <p className="mono" style={{ marginTop: 22, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.04em' }}>
-            free forever · pro from $9/mo
+            free forever · pro from $29/mo
           </p>
         </div>
 
@@ -139,7 +139,6 @@ export default function HomePage() {
         <HeroMockup />
       </section>
 
-      <MarqueeSection />
 
       {/* ═══════════════════════════════════════════════════════════════════
           HOW IT WORKS — 3 pasos con ejemplos concretos

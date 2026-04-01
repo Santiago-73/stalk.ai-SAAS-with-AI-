@@ -1,5 +1,8 @@
 # Stalkai — CLAUDE.md
 
+## Cuidado
+No releer conversaciones pasadas para gastar los menos tokens posibles
+
 ## Qué es este proyecto
 Stalkai (stalk-ai.com) es una herramienta SaaS para creadores de 
 contenido que detecta tendencias en su nicho antes que nadie. 

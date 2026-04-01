@@ -1,33 +1,33 @@
 import RevealSection from './RevealSection'
 
-const testimonials = [
+const stats = [
   {
-    quote: 'I found a topic with zero YouTube competition that had 12K Reddit posts. Made a video, got 180K views. Stalk-AI paid for itself 100x over.',
-    author: 'Alex R.',
-    role: 'Gaming creator · 45K subs',
-    avatar: 'AR',
-    color: '#7c3aed',
+    value: '3',
+    label: 'Platforms analyzed',
+    sub: 'YouTube, Twitch & Reddit',
+    color: '#7B61FF',
+    bg: 'rgba(123,97,255,0.1)',
   },
   {
-    quote: 'The thumbnail analysis is insane. I changed my style based on what it detected and my CTR went from 3.1% to 6.8% in two weeks.',
-    author: 'Maria K.',
-    role: 'Fitness creator · 120K subs',
-    avatar: 'MK',
-    color: '#db2777',
+    value: 'Daily',
+    label: 'Fresh digest',
+    sub: 'Every morning at 8 AM',
+    color: '#10b981',
+    bg: 'rgba(16,185,129,0.1)',
   },
   {
-    quote: 'I used to spend 3 hours every Sunday researching my niche manually. Now the Monday digest does it for me and it\'s more accurate.',
-    author: 'James T.',
-    role: 'Finance creator · 28K subs',
-    avatar: 'JT',
-    color: '#0891b2',
+    value: '2 min',
+    label: 'Setup time',
+    sub: 'From signup to first insights',
+    color: '#f59e0b',
+    bg: 'rgba(245,158,11,0.1)',
   },
   {
-    quote: 'Spotted the "Beginner to Pro challenge" format emerging 2 weeks before it blew up. Was one of the first in my niche to cover it.',
-    author: 'Sofia L.',
-    role: 'Tech creator · 67K subs',
-    avatar: 'SL',
-    color: '#059669',
+    value: 'Free',
+    label: 'To start',
+    sub: 'No credit card required',
+    color: '#e879f9',
+    bg: 'rgba(232,121,249,0.1)',
   },
 ]
 
@@ -40,59 +40,36 @@ export default function TestimonialsSection() {
             color: 'var(--text-muted)', fontSize: 11, letterSpacing: '0.12em',
             textTransform: 'uppercase', marginBottom: 16,
           }}>
-            Creators who use Stalk-AI
+            Built for creators who move fast
           </p>
           <h2 style={{
             fontSize: 'clamp(32px, 4vw, 48px)', fontWeight: 800,
             marginBottom: 16, letterSpacing: '-1.5px',
           }}>
-            Real results.{' '}
-            <span className="serif-italic gradient-text" style={{ fontWeight: 400 }}>Real creators.</span>
+            Everything you need.{' '}
+            <span className="serif-italic gradient-text" style={{ fontWeight: 400 }}>Nothing you don't.</span>
           </h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 18, maxWidth: 480, margin: '0 auto' }}>
+            Designed to replace hours of manual niche research with one daily digest.
+          </p>
         </RevealSection>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 20 }} className="lp-features-2col">
-          {testimonials.map((t, i) => (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20 }} className="lp-features-grid">
+          {stats.map((s, i) => (
             <RevealSection key={i} delay={i * 80}>
-              <div
-                className="card"
-                style={{ padding: 28, height: '100%', transition: 'border-color 0.2s, background 0.2s' }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(124,58,237,0.35)'
-                  e.currentTarget.style.background = 'rgba(124,58,237,0.04)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = ''
-                  e.currentTarget.style.background = ''
-                }}
-              >
-                {/* Stars */}
-                <div style={{ display: 'flex', gap: 2, marginBottom: 14 }}>
-                  {Array(5).fill(0).map((_, j) => (
-                    <span key={j} style={{ color: '#f59e0b', fontSize: 13 }}>★</span>
-                  ))}
-                </div>
-
-                <p style={{
-                  fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.75,
-                  marginBottom: 20, fontStyle: 'italic',
+              <div className="card" style={{ padding: 32, textAlign: 'center' }}>
+                <div style={{
+                  width: 52, height: 52, borderRadius: '1.25rem', margin: '0 auto 20px',
+                  background: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: `1px solid ${s.color}30`,
                 }}>
-                  "{t.quote}"
-                </p>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{
-                    width: 36, height: 36, borderRadius: '50%',
-                    background: t.color,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 11, fontWeight: 800, color: 'white', flexShrink: 0,
-                  }}>
-                    {t.avatar}
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{t.author}</div>
-                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t.role}</div>
-                  </div>
+                  <span style={{ fontSize: 22, fontWeight: 900, color: s.color }}>{s.value}</span>
+                </div>
+                <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6, color: 'var(--text-primary)' }}>
+                  {s.label}
+                </div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                  {s.sub}
                 </div>
               </div>
             </RevealSection>
