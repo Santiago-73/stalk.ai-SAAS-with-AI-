@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import NextImage from 'next/image'
+import { motion } from 'framer-motion'
 import {
   Eye, Youtube, MessageSquare, TrendingUp,
   Check, ArrowRight, Radio, Sparkles, Tv, Search,
@@ -70,58 +71,90 @@ export default function HomePage() {
 
         <div style={{ maxWidth: 860, margin: '0 auto', position: 'relative' }}>
           {/* Badge */}
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            background: 'rgba(123,97,255,0.12)', border: '1px solid rgba(123,97,255,0.3)',
-            borderRadius: 100, padding: '6px 16px', marginBottom: 40,
-            fontSize: 12, color: '#a78bfa', fontWeight: 600, letterSpacing: '0.06em',
-            textTransform: 'uppercase'
-          }}>
-            <Radio size={11} /> Tracking YouTube · Twitch · Reddit daily
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+          >
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              background: 'rgba(123,97,255,0.12)', border: '1px solid rgba(123,97,255,0.3)',
+              borderRadius: 100, padding: '6px 16px', marginBottom: 40,
+              fontSize: 12, color: '#a78bfa', fontWeight: 600, letterSpacing: '0.06em',
+              textTransform: 'uppercase'
+            }}>
+              <Radio size={11} /> Tracking YouTube · Twitch · Reddit daily
+            </div>
+          </motion.div>
 
-          {/* Headline — claro y orientado a valor */}
-          <h1 style={{
-            fontSize: 'clamp(40px, 7vw, 76px)', fontWeight: 800, lineHeight: 1.05,
-            marginBottom: 8, letterSpacing: '-3px', color: 'var(--text-primary)'
-          }}>
-            Know what works in
-          </h1>
-          <h1 className="serif-italic gradient-text" style={{
-            fontSize: 'clamp(42px, 7.5vw, 82px)', fontWeight: 400, lineHeight: 1.05,
-            marginBottom: 32, letterSpacing: '-2px', display: 'block'
-          }}>
-            your niche — first.
-          </h1>
+          {/* Headline */}
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: [0.25, 0.1, 0.25, 1] }}
+          >
+            <h1 style={{
+              fontSize: 'clamp(40px, 7vw, 76px)', fontWeight: 800, lineHeight: 1.05,
+              marginBottom: 8, letterSpacing: '-3px', color: 'var(--text-primary)'
+            }}>
+              Know what works in
+            </h1>
+            <h1 className="serif-italic gradient-text" style={{
+              fontSize: 'clamp(42px, 7.5vw, 82px)', fontWeight: 400, lineHeight: 1.05,
+              marginBottom: 32, letterSpacing: '-2px', display: 'block'
+            }}>
+              your niche — first.
+            </h1>
+          </motion.div>
 
-          <p style={{
-            fontSize: 19, color: 'var(--text-secondary)', maxWidth: 580,
-            margin: '0 auto 52px', lineHeight: 1.75, fontWeight: 400
-          }}>
+          {/* Description */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.26, ease: [0.25, 0.1, 0.25, 1] }}
+            style={{
+              fontSize: 19, color: 'var(--text-secondary)', maxWidth: 580,
+              margin: '0 auto 52px', lineHeight: 1.75, fontWeight: 400
+            }}
+          >
             Stalk-AI cross-analyzes YouTube channels, Twitch streams and Reddit threads
             to surface trending topics, winning formats and growth opportunities.
             One actionable digest every morning.
-          </p>
+          </motion.p>
 
-          <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+          {/* CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.38, ease: [0.25, 0.1, 0.25, 1] }}
+            style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}
+          >
             <Link href="/login" className="btn-primary animate-pulse-glow" style={{ fontSize: 16, padding: '15px 32px' }}>
               Start free — no credit card <ArrowRight size={16} />
             </Link>
             <a href="#how-it-works" className="btn-secondary" style={{ fontSize: 16, padding: '15px 28px' }}>
               See how it works →
             </a>
-          </div>
+          </motion.div>
 
-          <p className="mono" style={{ marginTop: 22, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.04em' }}>
+          <motion.p
+            className="mono"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.52 }}
+            style={{ marginTop: 22, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.04em' }}
+          >
             free forever · pro from $29/mo
-          </p>
+          </motion.p>
         </div>
 
         {/* ── Platforms strip ── */}
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          gap: 32, marginTop: 48, flexWrap: 'wrap'
-        }}>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32, marginTop: 48, flexWrap: 'wrap' }}
+        >
           {[
             { icon: <Youtube size={18} />, name: 'YouTube', color: '#ff4444' },
             { icon: <Tv size={18} />, name: 'Twitch', color: '#9146ff' },
@@ -134,7 +167,7 @@ export default function HomePage() {
               <span style={{ color: p.color }}>{p.icon}</span> {p.name}
             </div>
           ))}
-        </div>
+        </motion.div>
 
         {/* ── Product Preview ── */}
         <HeroMockup />
@@ -476,7 +509,7 @@ export default function HomePage() {
                     <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8, fontSize: 16, marginBottom: 24, maxWidth: 440 }}>
                       {f.desc}
                     </p>
-                    <div className="mono" style={{
+                    <div className="mono shimmer-tag" style={{
                       display: 'inline-flex', alignItems: 'center', gap: 6,
                       fontSize: 11, color: 'var(--text-muted)', padding: '6px 12px',
                       background: 'var(--bg-secondary)', border: '1px solid var(--border)',
@@ -542,60 +575,64 @@ export default function HomePage() {
             marginTop: 48, textAlign: 'left'
           }} className="lp-comparison-grid">
             {/* Before */}
-            <div className="card" style={{ padding: 32 }}>
-              <h3 style={{
-                fontSize: 16, fontWeight: 700, marginBottom: 24,
-                color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 8
-              }}>
-                😩 Without Stalk-AI
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {[
-                  '2+ hours scrolling YouTube, Reddit, Twitch daily',
-                  'Guessing which topics will work',
-                  'Missing trends until competitors already covered them',
-                  'No idea which thumbnails actually drive clicks',
-                  'Flying blind on what your niche audience wants',
-                ].map((item, i) => (
-                  <div key={i} style={{
-                    display: 'flex', alignItems: 'flex-start', gap: 10,
-                    fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.5
-                  }}>
-                    <span style={{ color: '#ff5c5c', flexShrink: 0, marginTop: 1 }}>✗</span> {item}
-                  </div>
-                ))}
+            <RevealSection direction="left">
+              <div className="card" style={{ padding: 32 }}>
+                <h3 style={{
+                  fontSize: 16, fontWeight: 700, marginBottom: 24,
+                  color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 8
+                }}>
+                  😩 Without Stalk-AI
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  {[
+                    '2+ hours scrolling YouTube, Reddit, Twitch daily',
+                    'Guessing which topics will work',
+                    'Missing trends until competitors already covered them',
+                    'No idea which thumbnails actually drive clicks',
+                    'Flying blind on what your niche audience wants',
+                  ].map((item, i) => (
+                    <div key={i} style={{
+                      display: 'flex', alignItems: 'flex-start', gap: 10,
+                      fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.5
+                    }}>
+                      <span style={{ color: '#ff5c5c', flexShrink: 0, marginTop: 1 }}>✗</span> {item}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </RevealSection>
 
             {/* After */}
-            <div style={{
-              padding: 32, borderRadius: '1.5rem',
-              background: 'linear-gradient(135deg, rgba(123,97,255,0.08), rgba(123,97,255,0.02))',
-              border: '1px solid rgba(123,97,255,0.25)'
-            }}>
-              <h3 style={{
-                fontSize: 16, fontWeight: 700, marginBottom: 24,
-                color: '#a78bfa', display: 'flex', alignItems: 'center', gap: 8
+            <RevealSection direction="right" delay={100}>
+              <div style={{
+                padding: 32, borderRadius: '1.5rem',
+                background: 'linear-gradient(135deg, rgba(123,97,255,0.08), rgba(123,97,255,0.02))',
+                border: '1px solid rgba(123,97,255,0.25)'
               }}>
-                🚀 With Stalk-AI
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {[
-                  'One 5-minute digest covers everything',
-                  'Data-backed topics with proof they\'re rising',
-                  'Spot trends days before they peak',
-                  'Know exactly what thumbnail styles win',
-                  'Daily insights on what your audience craves',
-                ].map((item, i) => (
-                  <div key={i} style={{
-                    display: 'flex', alignItems: 'flex-start', gap: 10,
-                    fontSize: 14, color: 'var(--text-primary)', lineHeight: 1.5
-                  }}>
-                    <span style={{ color: '#10b981', flexShrink: 0, marginTop: 1 }}>✓</span> {item}
-                  </div>
-                ))}
+                <h3 style={{
+                  fontSize: 16, fontWeight: 700, marginBottom: 24,
+                  color: '#a78bfa', display: 'flex', alignItems: 'center', gap: 8
+                }}>
+                  🚀 With Stalk-AI
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  {[
+                    'One 5-minute digest covers everything',
+                    'Data-backed topics with proof they\'re rising',
+                    'Spot trends days before they peak',
+                    'Know exactly what thumbnail styles win',
+                    'Daily insights on what your audience craves',
+                  ].map((item, i) => (
+                    <div key={i} style={{
+                      display: 'flex', alignItems: 'flex-start', gap: 10,
+                      fontSize: 14, color: 'var(--text-primary)', lineHeight: 1.5
+                    }}>
+                      <span style={{ color: '#10b981', flexShrink: 0, marginTop: 1 }}>✓</span> {item}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </RevealSection>
           </div>
         </div>
       </section>
@@ -680,16 +717,19 @@ export default function HomePage() {
               }
             ].map((plan, i) => (
               <RevealSection key={i} delay={i * 100}>
-              <div style={{
-                padding: 36, borderRadius: '2rem',
-                border: plan.highlight ? '1px solid rgba(123,97,255,0.5)' : '1px solid var(--border)',
-                background: plan.highlight
-                  ? 'linear-gradient(160deg, rgba(123,97,255,0.15), rgba(232,121,249,0.05))'
-                  : 'var(--bg-card)',
-                position: 'relative',
-                boxShadow: plan.highlight ? '0 0 50px rgba(123,97,255,0.12)' : 'none',
-                transition: 'transform 0.25s ease',
-              }}>
+              <motion.div
+                whileHover={{ y: -6, scale: 1.01 }}
+                transition={{ duration: 0.2 }}
+                className={plan.highlight ? 'pricing-pro' : ''}
+                style={{
+                  padding: 36, borderRadius: '2rem',
+                  border: plan.highlight ? '1px solid rgba(123,97,255,0.5)' : '1px solid var(--border)',
+                  background: plan.highlight
+                    ? 'linear-gradient(160deg, rgba(123,97,255,0.15), rgba(232,121,249,0.05))'
+                    : 'var(--bg-card)',
+                  position: 'relative',
+                  boxShadow: plan.highlight ? '0 0 50px rgba(123,97,255,0.12)' : 'none',
+                }}>
                 {plan.highlight && (
                   <div style={{
                     position: 'absolute', top: -13, left: '50%', transform: 'translateX(-50%)',
@@ -730,7 +770,7 @@ export default function HomePage() {
                 }}>
                   {plan.cta}
                 </Link>
-              </div>
+              </motion.div>
               </RevealSection>
             ))}
           </div>

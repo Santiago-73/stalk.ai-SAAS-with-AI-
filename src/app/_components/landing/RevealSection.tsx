@@ -1,35 +1,37 @@
 'use client'
-import { useScrollReveal } from '@/hooks/useScrollReveal'
+import { motion } from 'framer-motion'
 import { CSSProperties, ReactNode } from 'react'
 
 interface Props {
   children: ReactNode
-  delay?: number
-  direction?: 'up' | 'left' | 'right'
+  delay?: number          // milliseconds (backward-compatible)
+  direction?: 'up' | 'down' | 'left' | 'right'
   style?: CSSProperties
   className?: string
 }
 
-const transforms = {
-  up: 'translateY(28px)',
-  left: 'translateX(-28px)',
-  right: 'translateX(28px)',
+const offsets = {
+  up:    { y: 32, x: 0 },
+  down:  { y: -32, x: 0 },
+  left:  { x: 40, y: 0 },
+  right: { x: -40, y: 0 },
 }
 
 export default function RevealSection({ children, delay = 0, direction = 'up', style, className }: Props) {
-  const { ref, isVisible } = useScrollReveal()
   return (
-    <div
-      ref={ref}
+    <motion.div
       className={className}
-      style={{
-        opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'none' : transforms[direction],
-        transition: `opacity 0.55s ease ${delay}ms, transform 0.55s ease ${delay}ms`,
-        ...style,
+      style={style}
+      initial={{ opacity: 0, ...offsets[direction] }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{
+        duration: 0.55,
+        delay: delay / 1000,
+        ease: [0.25, 0.1, 0.25, 1],
       }}
     >
       {children}
-    </div>
+    </motion.div>
   )
 }
