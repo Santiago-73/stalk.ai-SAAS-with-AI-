@@ -1,3 +1,6 @@
+---
+context: fork
+---
 Supabase database workflow for stalk.ai.
 
 Given a description of the schema change or query needed, do the following:

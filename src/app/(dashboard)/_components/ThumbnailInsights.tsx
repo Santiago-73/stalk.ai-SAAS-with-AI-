@@ -4,6 +4,28 @@ import { useState, useEffect } from 'react'
 import { CheckCircle2, XCircle, Lightbulb, ChevronDown, ChevronUp, Sparkles } from 'lucide-react'
 import AnalyzeThumbnailsButton from './AnalyzeThumbnailsButton'
 
+// Renders **bold** markdown inline + dims "(e.g., ...)" examples
+function RichText({ text }: { text: string }) {
+  // Split text into: main part and optional example "(e.g., ...)"
+  const egIdx = text.indexOf(' (e.g.,')
+  const main = egIdx !== -1 ? text.slice(0, egIdx) : text
+  const example = egIdx !== -1 ? text.slice(egIdx) : ''
+
+  function parseBold(str: string): React.ReactNode[] {
+    const parts = str.split(/\*\*(.+?)\*\*/)
+    return parts.map((p, i) =>
+      i % 2 === 1 ? <strong key={i} style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{p}</strong> : p
+    )
+  }
+
+  return (
+    <span>
+      {parseBold(main)}
+      {example && <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{example}</span>}
+    </span>
+  )
+}
+
 interface Insights {
   what_works: string[]
   what_to_avoid: string[]
@@ -97,10 +119,11 @@ export default function ThumbnailInsights() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#10b981', fontWeight: 700, fontSize: 13 }}>
                 <CheckCircle2 size={16} /> What works
               </div>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {insights.what_works.map((item, i) => (
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {insights.what_works.slice(0, 4).map((item, i) => (
                   <li key={i} style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', gap: 8, lineHeight: 1.5 }}>
-                    <span style={{ color: '#10b981', flexShrink: 0 }}>·</span> {item}
+                    <span style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }}>✓</span>
+                    <RichText text={item} />
                   </li>
                 ))}
               </ul>
@@ -116,10 +139,11 @@ export default function ThumbnailInsights() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#f87171', fontWeight: 700, fontSize: 13 }}>
                 <XCircle size={16} /> What to avoid
               </div>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {insights.what_to_avoid.map((item, i) => (
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {insights.what_to_avoid.slice(0, 4).map((item, i) => (
                   <li key={i} style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', gap: 8, lineHeight: 1.5 }}>
-                    <span style={{ color: '#f87171', flexShrink: 0 }}>·</span> {item}
+                    <span style={{ color: '#f87171', flexShrink: 0, marginTop: 2 }}>✕</span>
+                    <RichText text={item} />
                   </li>
                 ))}
               </ul>
@@ -135,13 +159,18 @@ export default function ThumbnailInsights() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#f59e0b', fontWeight: 700, fontSize: 13 }}>
                 <Lightbulb size={16} /> Actionable tips
               </div>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {insights.tips.map((item, i) => (
-                  <li key={i} style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', gap: 8, lineHeight: 1.5 }}>
-                    <span style={{ color: '#f59e0b', flexShrink: 0 }}>{i + 1}.</span> {item}
+              <ol style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {insights.tips.slice(0, 5).map((item, i) => (
+                  <li key={i} style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', gap: 10, lineHeight: 1.5 }}>
+                    <span style={{
+                      color: '#f59e0b', flexShrink: 0, fontWeight: 700, fontSize: 12,
+                      background: 'rgba(245,158,11,0.12)', borderRadius: 6,
+                      width: 20, height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 1,
+                    }}>{i + 1}</span>
+                    <RichText text={item} />
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           )}
 
@@ -157,7 +186,7 @@ export default function ThumbnailInsights() {
               {insights.patterns.top_performers.title_style && (
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 10, lineHeight: 1.5 }}>
                   <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Title style: </span>
-                  {insights.patterns.top_performers.title_style}
+                  <RichText text={insights.patterns.top_performers.title_style} />
                 </p>
               )}
               {insights.patterns.top_performers.common_topics?.length ? (

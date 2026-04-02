@@ -1,3 +1,6 @@
+---
+context: fork
+---
 Full ship workflow for stalk.ai: commit → deploy → verify.
 
 1. **Check status**: Run `git status` and `git diff` to understand what changed.

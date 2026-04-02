@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
     Eye, Settings, LogOut, LayoutDashboard, TrendingUp,
-    Users, ImageIcon, MessageSquare, Plus, ChevronDown, Check,
+    Users, ImageIcon, MessageSquare, Plus, ChevronDown, Check, Tv2, Lock,
 } from 'lucide-react'
 import { logout } from '@/app/(auth)/actions'
 import UpgradeModal from './UpgradeModal'
@@ -18,9 +18,10 @@ interface Subject {
 interface Props {
     subjects: Subject[]
     userPlan: string
+    hasMyChannel?: boolean
 }
 
-export default function Sidebar({ subjects, userPlan }: Props) {
+export default function Sidebar({ subjects, userPlan, hasMyChannel }: Props) {
     const pathname = usePathname()
     const isPro = userPlan === 'pro' || userPlan === 'ultra'
     const [showUpgrade, setShowUpgrade] = useState(false)
@@ -42,6 +43,10 @@ export default function Sidebar({ subjects, userPlan }: Props) {
         { href: '/dashboard/digest', icon: <MessageSquare size={18} />, label: 'Digest' },
         { href: '/settings', icon: <Settings size={18} />, label: 'Settings' },
     ]
+
+    const myChannelHref = isPro
+        ? (hasMyChannel ? '/dashboard/my-channel' : '/dashboard/my-channel/setup')
+        : null
 
     function isActive(href: string, exact: boolean) {
         if (exact) return pathname === href
@@ -209,6 +214,36 @@ export default function Sidebar({ subjects, userPlan }: Props) {
                     }}>
                         General
                     </div>
+
+                    {/* My Channel */}
+                    {myChannelHref ? (
+                        <Link href={myChannelHref} style={linkStyle(pathname.startsWith('/dashboard/my-channel'))}>
+                            <Tv2 size={18} />
+                            My Channel
+                            {!hasMyChannel && (
+                                <span style={{
+                                    marginLeft: 'auto', fontSize: 10, fontWeight: 700,
+                                    background: 'rgba(124,58,237,0.2)', color: 'var(--accent-bright)',
+                                    padding: '2px 7px', borderRadius: 99, border: '1px solid rgba(124,58,237,0.3)',
+                                }}>
+                                    Setup
+                                </span>
+                            )}
+                        </Link>
+                    ) : (
+                        <div style={{ ...linkStyle(false), opacity: 0.4, cursor: 'not-allowed' }}>
+                            <Tv2 size={18} />
+                            My Channel
+                            <span style={{
+                                marginLeft: 'auto', fontSize: 10, fontWeight: 700,
+                                background: 'rgba(255,255,255,0.05)', color: 'var(--text-muted)',
+                                padding: '2px 7px', borderRadius: 99,
+                            }}>
+                                Pro
+                            </span>
+                        </div>
+                    )}
+
                     {generalLinks.map(item => (
                         <Link key={item.href} href={item.href} style={linkStyle(pathname.startsWith(item.href))}>
                             {item.icon}
