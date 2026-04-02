@@ -9,6 +9,10 @@
       "schedule": "0 7 * * *"
     },
     {
+      "path": "/api/cron/analyze-thumbnails",
+      "schedule": "0 7 * * *"
+    },
+    {
       "path": "/api/cron/daily-digest",
       "schedule": "0 8 * * *"
     },

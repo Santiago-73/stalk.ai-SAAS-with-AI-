@@ -202,9 +202,8 @@ export async function GET(req: NextRequest) {
             const email = authUser?.user?.email
             if (!email) continue
 
-            // Free → no emails. Pro → Sundays only. Ultra → daily
+            // Free → no auto emails. Pro + Ultra → daily
             if (profile.plan === 'free') continue
-            if (profile.plan === 'pro' && new Date().getDay() !== 0) continue
 
             // Fetch subjects with their sources
             const { data: subjects } = await supabase
