@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import NextImage from 'next/image'
 import { motion } from 'framer-motion'
 import {
   Eye, Youtube, MessageSquare, TrendingUp,
@@ -12,6 +11,7 @@ import PricingLink from './_components/PricingLink'
 import HeroMockup from './_components/landing/HeroMockup'
 import RevealSection from './_components/landing/RevealSection'
 import TestimonialsSection from './_components/landing/TestimonialsSection'
+import { TrendsMockup, ChannelsMockup, ThumbnailsMockup, DigestMockup } from './_components/landing/FeatureMockups'
 
 export default function HomePage() {
   return (
@@ -438,7 +438,7 @@ export default function HomePage() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {[
+            {([
               {
                 tag: 'TREND DETECTION',
                 icon: <TrendingUp size={20} />,
@@ -446,8 +446,7 @@ export default function HomePage() {
                 desc: 'Week-over-week comparison detects topics that are genuinely rising (+50%), peaking, or fading. Not guesses — real data with cited evidence.',
                 stat: { val: 'Week-over-week', rest: 'comparative analysis' },
                 color: '#ff4444',
-                img: '/screenshots/trends.png',
-                imgAlt: 'Stalk-AI trend detection showing emerging and peak topics with strength scores',
+                mockup: <TrendsMockup />,
                 reverse: false,
               },
               {
@@ -457,8 +456,7 @@ export default function HomePage() {
                 desc: 'Subscriber growth charts, avg views, 30-day performance — per channel. Each video gets a performance badge: 🔥 viral, ↑ above avg, ↓ below avg.',
                 stat: { val: 'Per-video', rest: 'performance badges' },
                 color: '#10b981',
-                img: '/screenshots/channels.png',
-                imgAlt: 'Stalk-AI channel intelligence showing subscriber growth, avg views and 30-day growth badges',
+                mockup: <ChannelsMockup />,
                 reverse: true,
               },
               {
@@ -468,8 +466,7 @@ export default function HomePage() {
                 desc: 'AI analyzes the visual patterns behind top-performing thumbnails: colors, faces, text placement, composition. Learn what drives CTR.',
                 stat: { val: 'Patterns', rest: 'across your entire niche' },
                 color: '#9146ff',
-                img: '/screenshots/thumbnails.png',
-                imgAlt: 'Stalk-AI thumbnail analysis showing AI insights, what works vs what to avoid, and top performer patterns',
+                mockup: <ThumbnailsMockup />,
                 reverse: false,
               },
               {
@@ -479,11 +476,10 @@ export default function HomePage() {
                 desc: 'Every insight comes with context: why it matters, what you can do about it, and how much opportunity exists. No vanity metrics.',
                 stat: { val: 'Daily', rest: 'personalized digests' },
                 color: '#7B61FF',
-                img: '/screenshots/dashboard.png',
-                imgAlt: 'Stalk-AI morning briefing dashboard with KPIs, top trends and latest digest',
+                mockup: <DigestMockup />,
                 reverse: true,
               },
-            ].map((f, i) => (
+            ] as const).map((f, i) => (
               <RevealSection key={i} delay={100}>
                 <div
                   className={`lp-feature-row${f.reverse ? ' lp-feature-row-reverse' : ''}`}
@@ -519,30 +515,9 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  {/* Screenshot */}
-                  <div style={{
-                    flex: '0 0 52%', maxWidth: '52%',
-                    borderRadius: 14,
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    boxShadow: '0 4px 6px -1px rgba(0,0,0,0.3), 0 24px 48px -8px rgba(0,0,0,0.5)',
-                    overflow: 'hidden',
-                  }}>
-                    <NextImage
-                      src={f.img}
-                      alt={f.imgAlt}
-                      width={900}
-                      height={600}
-                      quality={92}
-                      priority={i === 0}
-                      style={{
-                        width: '100%',
-                        height: 'auto',
-                        display: 'block',
-                        transition: 'transform 0.4s ease',
-                      }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1.03)' }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1)' }}
-                    />
+                  {/* Live mockup */}
+                  <div style={{ flex: '0 0 52%', maxWidth: '52%' }}>
+                    {f.mockup}
                   </div>
                 </div>
               </RevealSection>
