@@ -60,8 +60,8 @@ export default function ChatContainer({ subjects, initialSubjectId }: Props) {
       })
 
       if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || 'Error en el chat')
+        const data = await res.json().catch(() => null)
+        throw new Error(data?.error || `Error del servidor (${res.status})`)
       }
 
       const reader = res.body?.getReader()
