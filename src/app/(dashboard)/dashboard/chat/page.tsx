@@ -66,12 +66,21 @@ export default async function ChatPage() {
   const subjectList = subjects ?? []
   const defaultSubjectId = subjectList[0]?.id ?? null
 
+  // Load sessions server-side
+  const { data: sessions } = await supabase
+    .from('chat_sessions')
+    .select('id, title, created_at, updated_at')
+    .eq('user_id', userId)
+    .order('updated_at', { ascending: false })
+    .limit(30)
+
   return (
-    <div style={{
-      height: 'calc(100vh - 0px)',
-      display: 'flex', flexDirection: 'column',
-    }}>
-      <ChatContainer subjects={subjectList} initialSubjectId={defaultSubjectId} />
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <ChatContainer
+        subjects={subjectList}
+        initialSubjectId={defaultSubjectId}
+        initialSessions={sessions ?? []}
+      />
     </div>
   )
 }

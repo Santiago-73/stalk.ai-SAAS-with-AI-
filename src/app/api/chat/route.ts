@@ -40,8 +40,30 @@ export async function POST(req: NextRequest) {
     }, { status: 429 })
   }
 
-  const { message, history, subjectId } = await req.json()
+  const { message, history, subjectId, sessionId: existingSessionId } = await req.json()
   if (!message?.trim()) return Response.json({ error: 'Message required' }, { status: 400 })
+
+  // ─── Session (create if first message) ───────────────────────────────────
+
+  let sessionId: string | null = existingSessionId ?? null
+  const isFirstMessage = !sessionId
+
+  if (!sessionId) {
+    const title = message.trim().slice(0, 60)
+    const { data: newSession } = await supabase
+      .from('chat_sessions')
+      .insert({ user_id: user.id, subject_id: subjectId ?? null, title })
+      .select('id')
+      .single()
+    sessionId = newSession?.id ?? null
+  } else {
+    // Update session updated_at
+    await supabase
+      .from('chat_sessions')
+      .update({ updated_at: new Date().toISOString() })
+      .eq('id', sessionId)
+      .eq('user_id', user.id)
+  }
 
   const apiKey = getApiKey()
   if (!apiKey) return Response.json({ error: 'Gemini API key not configured' }, { status: 500 })
@@ -118,6 +140,7 @@ export async function POST(req: NextRequest) {
   await supabase.from('chat_messages').insert({
     user_id: user.id,
     subject_id: subjectId ?? null,
+    session_id: sessionId,
     role: 'user',
     content: message,
   })
@@ -165,6 +188,11 @@ export async function POST(req: NextRequest) {
   const stream = new ReadableStream({
     async start(controller) {
       try {
+        // First chunk: send sessionId so client can track the session
+        if (isFirstMessage && sessionId) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ sessionId })}\n\n`))
+        }
+
         const reader = geminiRes!.body!.getReader()
         const decoder = new TextDecoder()
         let buffer = ''
@@ -200,6 +228,7 @@ export async function POST(req: NextRequest) {
           await supabase.from('chat_messages').insert({
             user_id: user.id,
             subject_id: subjectId ?? null,
+            session_id: sessionId,
             role: 'assistant',
             content: assistantContent,
           })
