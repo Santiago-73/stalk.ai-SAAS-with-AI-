@@ -1,6 +1,12 @@
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+// Lazily initialised so module evaluation doesn't throw during Next.js
+// build-time page data collection when the env var is absent.
+let _resend: Resend | null = null
+function getResend(): Resend {
+    if (!_resend) _resend = new Resend(process.env.RESEND_API_KEY)
+    return _resend
+}
 
 export interface DigestTrend {
     topic: string
@@ -226,7 +232,7 @@ export async function sendWeeklyDigest(
 </body>
 </html>`
 
-  const { error } = await resend.emails.send({
+  const { error } = await getResend().emails.send({
     from: process.env.RESEND_FROM_EMAIL ?? 'digest@stalkai.com',
     to,
     subject: `📊 Weekly trends: ${subjectName} — Stalk.ai`,
@@ -239,7 +245,7 @@ export async function sendWeeklyDigest(
 
 export async function sendDailyDigest(to: string, digests: DigestItem[]) {
     const html = buildEmailHTML(digests)
-    const { data, error } = await resend.emails.send({
+    const { data, error } = await getResend().emails.send({
         from: process.env.RESEND_FROM_EMAIL ?? 'digest@stalkai.com',
         to,
         subject: `🤖 ${digests[0]?.subject_name ?? 'Daily Digest'} — Stalk.ai`,

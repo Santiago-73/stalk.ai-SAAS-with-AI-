@@ -1,7 +1,17 @@
 import Stripe from 'stripe'
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    typescript: true,
+// Lazily initialised so module evaluation doesn't throw when the env var is
+// absent during Next.js build-time page data collection.
+let _stripe: Stripe | null = null
+
+export const stripe = new Proxy({} as Stripe, {
+    get(_target, prop) {
+        if (!_stripe) {
+            if (!process.env.STRIPE_SECRET_KEY) throw new Error('STRIPE_SECRET_KEY is not set')
+            _stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { typescript: true })
+        }
+        return (_stripe as any)[prop]
+    },
 })
 
 export const PLANS = {
