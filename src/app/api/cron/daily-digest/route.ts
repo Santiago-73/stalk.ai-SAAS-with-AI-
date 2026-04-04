@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { sendDailyDigest } from '@/lib/email'
+import { sendDailyDigest, DigestTrend, DigestThumbnail } from '@/lib/email'
 import { XMLParser } from 'fast-xml-parser'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
@@ -290,8 +290,47 @@ ${sourceLines.join('\n\n')}`
                         content,
                     })
 
+                    // Fetch top trends for this subject
+                    const { data: trendsRaw } = await supabase
+                        .from('trends')
+                        .select('topic, status, detail, strength_score')
+                        .eq('subject_id', subject.id)
+                        .eq('user_id', profile.id)
+                        .order('strength_score', { ascending: false })
+                        .limit(4)
+                    const trends: DigestTrend[] = trendsRaw ?? []
+
+                    // Fetch top thumbnail-analyzed videos for this subject's channels
+                    const { data: subjectChannels } = await supabase
+                        .from('channels')
+                        .select('id, name')
+                        .eq('subject_id', subject.id)
+                    const channelIds = (subjectChannels ?? []).map(c => c.id)
+                    const channelNameMap = new Map((subjectChannels ?? []).map(c => [c.id, c.name]))
+
+                    let top_thumbnails: DigestThumbnail[] = []
+                    if (channelIds.length > 0) {
+                        const { data: thumbVideos } = await supabase
+                            .from('videos')
+                            .select('title, channel_id, thumbnail_analysis')
+                            .in('channel_id', channelIds)
+                            .not('thumbnail_analysis', 'is', null)
+                            .limit(20)
+
+                        top_thumbnails = (thumbVideos ?? [])
+                            .filter(v => v.thumbnail_analysis?.score && v.thumbnail_analysis?.strength)
+                            .sort((a, b) => (b.thumbnail_analysis.score ?? 0) - (a.thumbnail_analysis.score ?? 0))
+                            .slice(0, 3)
+                            .map(v => ({
+                                title: v.title,
+                                channel_name: channelNameMap.get(v.channel_id) ?? 'Unknown',
+                                score: Number(v.thumbnail_analysis.score) || 0,
+                                strength: String(v.thumbnail_analysis.strength || ''),
+                            }))
+                    }
+
                     // Send one email per subject
-                    await sendDailyDigest(email, [{ subject_name: subject.name, content }])
+                    await sendDailyDigest(email, [{ subject_name: subject.name, content, trends, top_thumbnails }])
                     emailsSent++
                     await sleep(1000) // throttle between emails
                 } catch (e) {

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, Loader2, Check, Youtube, ArrowRight } from 'lucide-react'
+import { Search, Loader2, Check, ArrowRight } from 'lucide-react'
 
 interface SearchResult {
   id: string
@@ -27,6 +27,7 @@ export default function MyChannelSetupPage() {
   const [searchError, setSearchError] = useState<string | null>(null)
   const [connecting, setConnecting] = useState<string | null>(null)
   const [connected, setConnected] = useState<string | null>(null)
+  const [connectError, setConnectError] = useState<string | null>(null)
 
   async function handleSearch() {
     if (!query.trim()) return
@@ -59,7 +60,7 @@ export default function MyChannelSetupPage() {
       // Small delay so user sees the checkmark, then redirect
       setTimeout(() => router.push('/dashboard/my-channel'), 1200)
     } catch (e: any) {
-      alert(`Error: ${e.message}`)
+      setConnectError(e.message)
       setConnecting(null)
     }
   }
@@ -76,7 +77,7 @@ export default function MyChannelSetupPage() {
           border: '1px solid rgba(124,58,237,0.4)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <Youtube size={24} color="var(--accent-bright)" />
+          <span style={{ fontSize: 24 }}>📺</span>
         </div>
         <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
           Connect your YouTube channel
@@ -170,6 +171,17 @@ export default function MyChannelSetupPage() {
               </div>
             )
           })}
+        </div>
+      )}
+
+      {/* Connect error */}
+      {connectError && (
+        <div style={{
+          padding: '10px 14px', borderRadius: 10, marginBottom: 16,
+          background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
+          color: '#fca5a5', fontSize: 13,
+        }}>
+          {connectError}
         </div>
       )}
 

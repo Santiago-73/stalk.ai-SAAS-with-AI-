@@ -2,9 +2,25 @@ import { Resend } from 'resend'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
+export interface DigestTrend {
+    topic: string
+    status: string
+    detail: string
+    strength_score: number
+}
+
+export interface DigestThumbnail {
+    title: string
+    channel_name: string
+    score: number
+    strength: string
+}
+
 export interface DigestItem {
     subject_name: string
     content: string
+    trends?: DigestTrend[]
+    top_thumbnails?: DigestThumbnail[]
 }
 
 function formatContent(content: string): string {
@@ -30,6 +46,57 @@ function formatContent(content: string): string {
         .join('')
 }
 
+const statusColor: Record<string, string> = {
+    emerging: '#10b981', peak: '#f59e0b', declining: '#6b7280',
+}
+
+function buildTrendsSection(trends: DigestTrend[]): string {
+    if (!trends.length) return ''
+    const rows = trends.map(t => `
+      <div style="padding:12px 0;border-bottom:1px solid #2a2240;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+          <span style="font-weight:700;font-size:13px;color:#f3f4f6;">${t.topic}</span>
+          <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;background:${statusColor[t.status] ?? '#7c3aed'}22;color:${statusColor[t.status] ?? '#a78bfa'};text-transform:uppercase;letter-spacing:0.05em;">${t.status}</span>
+        </div>
+        <p style="margin:0;font-size:12px;color:#9ca3af;line-height:1.5;">${t.detail}</p>
+      </div>`).join('')
+
+    return `
+    <div style="background:#17142a;border:1px solid #2a2240;border-radius:10px;padding:18px 20px;margin-top:16px;">
+      <p style="margin:0 0 10px;font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:0.08em;">🔥 Trending Topics</p>
+      ${rows}
+    </div>`
+}
+
+function buildThumbnailsSection(thumbs: DigestThumbnail[]): string {
+    if (!thumbs.length) return ''
+    const scoreBar = (score: number) => {
+        const pct = Math.round((score / 10) * 100)
+        const color = score >= 7.5 ? '#10b981' : score >= 5 ? '#f59e0b' : '#ef4444'
+        return `
+          <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+            <div style="flex:1;height:4px;background:#2a2240;border-radius:2px;">
+              <div style="width:${pct}%;height:100%;background:${color};border-radius:2px;"></div>
+            </div>
+            <span style="font-size:11px;font-weight:700;color:${color};">${score.toFixed(1)}/10</span>
+          </div>`
+    }
+
+    const rows = thumbs.map(t => `
+      <div style="padding:12px 0;border-bottom:1px solid #2a2240;">
+        <div style="font-size:12px;font-weight:600;color:#e5e7eb;line-height:1.4;margin-bottom:2px;">${t.title}</div>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:4px;">${t.channel_name}</div>
+        ${scoreBar(t.score)}
+        <p style="margin:6px 0 0;font-size:12px;color:#a78bfa;line-height:1.5;">💡 ${t.strength}</p>
+      </div>`).join('')
+
+    return `
+    <div style="background:#17142a;border:1px solid #2a2240;border-radius:10px;padding:18px 20px;margin-top:16px;">
+      <p style="margin:0 0 10px;font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:0.08em;">🖼️ Top Thumbnails This Week</p>
+      ${rows}
+    </div>`
+}
+
 function buildEmailHTML(digests: DigestItem[]): string {
     const sections = digests.map(d => `
     <div style="background:#1e1b2e;border:1px solid #2e2b3e;border-radius:12px;padding:24px;margin-bottom:20px;">
@@ -37,6 +104,8 @@ function buildEmailHTML(digests: DigestItem[]): string {
       <ul style="margin:0;padding-left:0;list-style:none;">
         ${formatContent(d.content)}
       </ul>
+      ${d.trends?.length ? buildTrendsSection(d.trends) : ''}
+      ${d.top_thumbnails?.length ? buildThumbnailsSection(d.top_thumbnails) : ''}
     </div>
   `).join('')
 

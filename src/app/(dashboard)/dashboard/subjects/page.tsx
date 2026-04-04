@@ -26,6 +26,7 @@ export default function SubjectsPage() {
     const [saving, setSaving] = useState(false)
     const [createError, setCreateError] = useState('')
     const [plan, setPlan] = useState<string>('free')
+    const [confirmDelete, setConfirmDelete] = useState<{ id: string; name: string } | null>(null)
     const supabase = createClient()
     const router = useRouter()
 
@@ -74,11 +75,17 @@ export default function SubjectsPage() {
         }
     }
 
-    async function deleteSubject(e: React.MouseEvent, id: string) {
+    function requestDelete(e: React.MouseEvent, subject: Subject) {
         e.preventDefault()
         e.stopPropagation()
-        await supabase.from('subjects').delete().eq('id', id)
-        setSubjects(prev => prev.filter(s => s.id !== id))
+        setConfirmDelete({ id: subject.id, name: subject.name })
+    }
+
+    async function confirmDeleteSubject() {
+        if (!confirmDelete) return
+        await supabase.from('subjects').delete().eq('id', confirmDelete.id)
+        setSubjects(prev => prev.filter(s => s.id !== confirmDelete.id))
+        setConfirmDelete(null)
     }
 
     return (
@@ -156,7 +163,7 @@ export default function SubjectsPage() {
                                         </div>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <button
-                                                onClick={e => deleteSubject(e, subject.id)}
+                                                onClick={e => requestDelete(e, subject)}
                                                 style={{
                                                     background: 'none', border: 'none', cursor: 'pointer',
                                                     color: 'var(--text-muted)', display: 'flex', padding: 4, borderRadius: 6
@@ -263,6 +270,44 @@ export default function SubjectsPage() {
                                 style={{ flex: 1, justifyContent: 'center', opacity: saving || !name.trim() ? 0.7 : 1 }}
                             >
                                 {saving ? <><Loader2 size={14} /> Creating...</> : <><Plus size={15} /> Create & add sources</>}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Delete confirmation modal */}
+            {confirmDelete && (
+                <div style={{
+                    position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000,
+                }} onClick={() => setConfirmDelete(null)}>
+                    <div className="card" onClick={e => e.stopPropagation()} style={{
+                        width: '100%', maxWidth: 420, padding: 28, borderRadius: 16,
+                        border: '1px solid rgba(239,68,68,0.3)',
+                    }}>
+                        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>Delete niche?</h2>
+                        <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 6, lineHeight: 1.6 }}>
+                            Are you sure you want to delete <strong style={{ color: 'var(--text-primary)' }}>"{confirmDelete.name}"</strong>?
+                        </p>
+                        <p style={{ fontSize: 13, color: '#f87171', marginBottom: 24 }}>
+                            This will permanently delete the niche and all its channels, trends and digests.
+                        </p>
+                        <div style={{ display: 'flex', gap: 10 }}>
+                            <button className="btn-secondary" onClick={() => setConfirmDelete(null)} style={{ flex: 1, justifyContent: 'center' }}>
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmDeleteSubject}
+                                style={{
+                                    flex: 1, padding: '10px 16px', borderRadius: 10, border: 'none',
+                                    background: 'rgba(239,68,68,0.15)', color: '#f87171',
+                                    fontWeight: 700, fontSize: 14, cursor: 'pointer',
+                                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                                    fontFamily: 'inherit',
+                                }}
+                            >
+                                <Trash2 size={14} /> Delete
                             </button>
                         </div>
                     </div>

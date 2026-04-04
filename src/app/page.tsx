@@ -12,10 +12,12 @@ import HeroMockup from './_components/landing/HeroMockup'
 import RevealSection from './_components/landing/RevealSection'
 import TestimonialsSection from './_components/landing/TestimonialsSection'
 import { TrendsMockup, ChannelsMockup, ThumbnailsMockup, DigestMockup } from './_components/landing/FeatureMockups'
+import GsapLayer from './_components/landing/GsapLayer'
 
 export default function HomePage() {
   return (
-    <div style={{ background: 'var(--bg-primary)', minHeight: '100vh' }}>
+    <div style={{ minHeight: '100vh' }}>
+      <GsapLayer />
 
       {/* ═══════════════════════════════════════════════════════════════════
           NAVBAR
@@ -50,111 +52,66 @@ export default function HomePage() {
       {/* ═══════════════════════════════════════════════════════════════════
           HERO — Nuevo headline orientado a valor + product preview mejorado
       ═══════════════════════════════════════════════════════════════════ */}
-      <section className="noise-bg" style={{
+      <section id="hero-section" className="hero-section" style={{
         minHeight: '100dvh', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        padding: '120px 40px 80px', textAlign: 'center', position: 'relative', overflow: 'hidden'
+        alignItems: 'center', justifyContent: 'flex-start',
+        padding: '140px 40px 80px', textAlign: 'center', position: 'relative',
+        backgroundColor: '#07070f',
+        backgroundImage: 'radial-gradient(ellipse at 50% 0%, rgba(123,97,255,0.18) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(232,121,249,0.08) 0%, transparent 40%)',
       }}>
-        {/* Glow orbs */}
-        <div style={{
-          position: 'absolute', top: '10%', left: '50%', transform: 'translateX(-50%)',
-          width: 700, height: 700, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(123,97,255,0.14) 0%, transparent 65%)',
-          pointerEvents: 'none'
-        }} />
-        <div style={{
-          position: 'absolute', bottom: '10%', right: '10%',
-          width: 400, height: 400, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(232,121,249,0.07) 0%, transparent 65%)',
-          pointerEvents: 'none'
-        }} />
-
-        <div style={{ maxWidth: 860, margin: '0 auto', position: 'relative' }}>
+        <div style={{ maxWidth: 860, margin: '0 auto', position: 'relative', zIndex: 2 }}>
           {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-          >
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              background: 'rgba(123,97,255,0.12)', border: '1px solid rgba(123,97,255,0.3)',
-              borderRadius: 100, padding: '6px 16px', marginBottom: 40,
-              fontSize: 12, color: '#a78bfa', fontWeight: 600, letterSpacing: '0.06em',
-              textTransform: 'uppercase'
-            }}>
-              <Radio size={11} /> Tracking YouTube · Twitch · Reddit daily
-            </div>
-          </motion.div>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 8,
+            background: 'rgba(123,97,255,0.12)', border: '1px solid rgba(123,97,255,0.3)',
+            borderRadius: 100, padding: '6px 16px', marginBottom: 40,
+            fontSize: 12, color: '#a78bfa', fontWeight: 600, letterSpacing: '0.06em',
+            textTransform: 'uppercase'
+          }}>
+            <Radio size={11} /> Tracking YouTube · Twitch · Reddit daily
+          </div>
 
           {/* Headline */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.12, ease: [0.25, 0.1, 0.25, 1] }}
-          >
-            <h1 style={{
-              fontSize: 'clamp(40px, 7vw, 76px)', fontWeight: 800, lineHeight: 1.05,
-              marginBottom: 8, letterSpacing: '-3px', color: 'var(--text-primary)'
-            }}>
-              Know what works in
-            </h1>
-            <h1 className="serif-italic gradient-text" style={{
-              fontSize: 'clamp(42px, 7.5vw, 82px)', fontWeight: 400, lineHeight: 1.05,
-              marginBottom: 32, letterSpacing: '-2px', display: 'block'
-            }}>
-              your niche — first.
-            </h1>
-          </motion.div>
+          <h1 style={{
+            fontSize: 'clamp(40px, 7vw, 76px)', fontWeight: 800, lineHeight: 1.05,
+            marginBottom: 8, letterSpacing: '-3px', color: '#f0f0ff',
+          }}>
+            Know what works in
+          </h1>
+          <h1 className="serif-italic gradient-text" style={{
+            fontSize: 'clamp(42px, 7.5vw, 82px)', fontWeight: 400, lineHeight: 1.05,
+            marginBottom: 32, letterSpacing: '-2px', display: 'block'
+          }}>
+            your niche — first.
+          </h1>
 
           {/* Description */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.26, ease: [0.25, 0.1, 0.25, 1] }}
-            style={{
-              fontSize: 19, color: 'var(--text-secondary)', maxWidth: 580,
-              margin: '0 auto 52px', lineHeight: 1.75, fontWeight: 400
-            }}
-          >
+          <p style={{
+            fontSize: 19, color: '#8888aa', maxWidth: 580,
+            margin: '0 auto 52px', lineHeight: 1.75, fontWeight: 400
+          }}>
             Stalk-AI cross-analyzes YouTube channels, Twitch streams and Reddit threads
             to surface trending topics, winning formats and growth opportunities.
             One actionable digest every morning.
-          </motion.p>
+          </p>
 
           {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.38, ease: [0.25, 0.1, 0.25, 1] }}
-            style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}
-          >
-            <Link href="/login" className="btn-primary animate-pulse-glow" style={{ fontSize: 16, padding: '15px 32px' }}>
+          <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link href="/login" className="btn-primary animate-pulse-glow btn-magnetic" style={{ fontSize: 16, padding: '15px 32px' }}>
               Start free — no credit card <ArrowRight size={16} />
             </Link>
             <a href="#how-it-works" className="btn-secondary" style={{ fontSize: 16, padding: '15px 28px' }}>
               See how it works →
             </a>
-          </motion.div>
+          </div>
 
-          <motion.p
-            className="mono"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.52 }}
-            style={{ marginTop: 22, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.04em' }}
-          >
+          <p className="mono" style={{ marginTop: 22, color: '#555577', fontSize: 12, letterSpacing: '0.04em' }}>
             free forever · pro from $29/mo
-          </motion.p>
+          </p>
         </div>
 
         {/* ── Platforms strip ── */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32, marginTop: 48, flexWrap: 'wrap' }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32, marginTop: 48, flexWrap: 'wrap' }}>
           {[
             { icon: <Youtube size={18} />, name: 'YouTube', color: '#ff4444' },
             { icon: <Tv size={18} />, name: 'Twitch', color: '#9146ff' },
@@ -162,17 +119,19 @@ export default function HomePage() {
           ].map((p, i) => (
             <div key={i} style={{
               display: 'flex', alignItems: 'center', gap: 8,
-              color: 'var(--text-muted)', fontSize: 14, fontWeight: 500
+              color: '#555577', fontSize: 14, fontWeight: 500
             }}>
               <span style={{ color: p.color }}>{p.icon}</span> {p.name}
             </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* ── Product Preview ── */}
         <HeroMockup />
       </section>
 
+      {/* Section fade transition */}
+      <div className="section-fade-in" aria-hidden="true" />
 
       {/* ═══════════════════════════════════════════════════════════════════
           HOW IT WORKS — 3 pasos con ejemplos concretos
@@ -228,7 +187,7 @@ export default function HomePage() {
               },
             ].map((f, i) => (
               <RevealSection key={i} delay={i * 100}>
-              <div className="card" style={{ padding: 36, position: 'relative', overflow: 'hidden' }}>
+              <div className="card card-glow" style={{ padding: 36, position: 'relative', overflow: 'hidden' }}>
                 <p className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.1em', marginBottom: 24 }}>
                   {f.mono}
                 </p>
@@ -338,7 +297,7 @@ export default function HomePage() {
             </div>
 
             {/* Right — digest mockup */}
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            <div className="card card-glow" style={{ padding: 0, overflow: 'hidden' }}>
               <div style={{
                 padding: '14px 20px', borderBottom: '1px solid var(--border)',
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center'
@@ -529,7 +488,7 @@ export default function HomePage() {
       {/* ═══════════════════════════════════════════════════════════════════
           BEFORE / AFTER — Contraste visual del problema vs solución
       ═══════════════════════════════════════════════════════════════════ */}
-      <section style={{ padding: '120px 40px', borderTop: '1px solid var(--border)' }}>
+      <section id="difference-section" style={{ padding: '120px 40px', borderTop: '1px solid var(--border)' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
           <p className="mono" style={{
             color: 'var(--text-muted)', fontSize: 11, letterSpacing: '0.12em',
@@ -800,7 +759,7 @@ export default function HomePage() {
                 a: 'Powered by Gemini 2.5, it watches the full YouTube video and analyzes the hook, structure, pacing and why it performed well — giving you a breakdown of what you can replicate in your own content.'
               },
             ].map((faq, i) => (
-              <details key={i} style={{ borderBottom: '1px solid var(--border)' }}>
+              <details key={i} className="gsap-faq-item" style={{ borderBottom: '1px solid var(--border)' }}>
                 <summary style={{
                   padding: '20px 0', fontSize: 16, fontWeight: 500,
                   cursor: 'pointer', listStyle: 'none', display: 'flex',
@@ -837,7 +796,7 @@ export default function HomePage() {
           pointerEvents: 'none'
         }} />
 
-        <h2 style={{
+        <h2 className="gsap-cta-heading" style={{
           fontSize: 'clamp(32px, 4.5vw, 52px)', fontWeight: 800,
           marginBottom: 16, letterSpacing: '-1.5px', position: 'relative',
           maxWidth: 600, margin: '0 auto 16px'
@@ -851,7 +810,7 @@ export default function HomePage() {
         }}>
           Join creators who wake up every morning knowing exactly what to create. Free forever — no credit card needed.
         </p>
-        <Link href="/login" className="btn-primary animate-pulse-glow" style={{
+        <Link href="/login" className="btn-primary animate-pulse-glow btn-magnetic" style={{
           fontSize: 16, padding: '15px 36px', position: 'relative'
         }}>
           Start free — takes 2 minutes <ArrowRight size={16} />
@@ -861,7 +820,7 @@ export default function HomePage() {
       {/* ═══════════════════════════════════════════════════════════════════
           FOOTER
       ═══════════════════════════════════════════════════════════════════ */}
-      <footer className="lp-footer" style={{
+      <footer className="lp-footer footer-glow" style={{
         background: '#060610',
         borderTop: '1px solid var(--border)',
         borderRadius: '2.5rem 2.5rem 0 0',

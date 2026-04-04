@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import DetectTrendsButton from '../../../_components/DetectTrendsButton'
+import DeleteNicheButton from '../../../_components/DeleteNicheButton'
 
 const platformColor: Record<string, string> = {
   youtube: '#ff4444', reddit: '#ff6314', twitch: '#9146ff',
@@ -180,6 +181,7 @@ export default async function NicheOverviewPage({ params }: { params: Promise<{ 
             <Link href={`/dashboard/niche/${nicheId}/channels`} className="btn-primary" style={{ padding: '9px 18px', fontSize: 13 }}>
               <RefreshCw size={14} /> Manage channels
             </Link>
+            <DeleteNicheButton nicheId={nicheId} nicheName={subject.name} />
           </div>
         </div>
       </div>

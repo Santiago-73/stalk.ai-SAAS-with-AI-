@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -8,6 +9,12 @@ export async function POST(req: NextRequest) {
 
   const { name, description } = await req.json()
   if (!name?.trim()) return NextResponse.json({ error: 'Name required' }, { status: 400 })
+
+  // Ensure profile row exists (service role bypasses RLS)
+  const service = createServiceClient()
+  await service
+    .from('profiles')
+    .upsert({ id: user.id, plan: 'free' }, { onConflict: 'id' })
 
   const { data, error } = await supabase
     .from('subjects')

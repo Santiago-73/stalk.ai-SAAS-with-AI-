@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
     Eye, Settings, LogOut, LayoutDashboard, TrendingUp,
-    Users, ImageIcon, MessageSquare, Plus, ChevronDown, Check, Tv2, Lock,
+    Users, ImageIcon, MessageSquare, Bot, Plus, ChevronDown, Check, Tv2,
 } from 'lucide-react'
 import { logout } from '@/app/(auth)/actions'
 import UpgradeModal from './UpgradeModal'
@@ -40,6 +40,7 @@ export default function Sidebar({ subjects, userPlan, hasMyChannel }: Props) {
     ] : []
 
     const generalLinks = [
+        { href: '/dashboard/chat', icon: <Bot size={18} />, label: 'Chat IA', proOnly: true },
         { href: '/dashboard/digest', icon: <MessageSquare size={18} />, label: 'Digest' },
         { href: '/settings', icon: <Settings size={18} />, label: 'Settings' },
     ]
@@ -61,15 +62,7 @@ export default function Sidebar({ subjects, userPlan, hasMyChannel }: Props) {
         }
     }
 
-    const linkStyle = (active: boolean) => ({
-        display: 'flex', alignItems: 'center', gap: 12, padding: '9px 12px',
-        borderRadius: 8, marginBottom: 2, textDecoration: 'none',
-        background: active ? 'rgba(124,58,237,0.2)' : 'transparent',
-        border: active ? '1px solid rgba(124,58,237,0.3)' : '1px solid transparent',
-        color: active ? 'var(--accent-bright)' : 'var(--text-secondary)',
-        fontWeight: active ? 600 : 400, fontSize: 14,
-        transition: 'all 0.15s ease',
-    } as React.CSSProperties)
+    const linkClass = (active: boolean) => `sidebar-link${active ? ' active' : ''}`
 
     return (
         <>
@@ -82,11 +75,12 @@ export default function Sidebar({ subjects, userPlan, hasMyChannel }: Props) {
                 padding: '24px 16px', position: 'fixed', left: 0, top: 0, zIndex: 50,
             }}>
                 {/* Logo */}
-                <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-                    <div style={{
+                <Link href="/" className="sidebar-logo">
+                    <div className="logo-icon" style={{
                         width: 32, height: 32, borderRadius: 8,
                         background: 'linear-gradient(135deg, #7c3aed, #e879f9)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        transition: 'box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.34,1.56,0.64,1)',
                     }}>
                         <Eye size={16} color="white" />
                     </div>
@@ -200,7 +194,7 @@ export default function Sidebar({ subjects, userPlan, hasMyChannel }: Props) {
                 {/* Niche nav */}
                 <nav style={{ flex: 1 }}>
                     {nicheLinks.map(item => (
-                        <Link key={item.href} href={item.href} style={linkStyle(isActive(item.href, item.exact ?? false))}>
+                        <Link key={item.href} href={item.href} className={linkClass(isActive(item.href, item.exact ?? false))}>
                             {item.icon}
                             {item.label}
                         </Link>
@@ -217,7 +211,7 @@ export default function Sidebar({ subjects, userPlan, hasMyChannel }: Props) {
 
                     {/* My Channel */}
                     {myChannelHref ? (
-                        <Link href={myChannelHref} style={linkStyle(pathname.startsWith('/dashboard/my-channel'))}>
+                        <Link href={myChannelHref} className={linkClass(pathname.startsWith('/dashboard/my-channel'))}>
                             <Tv2 size={18} />
                             My Channel
                             {!hasMyChannel && (
@@ -231,7 +225,7 @@ export default function Sidebar({ subjects, userPlan, hasMyChannel }: Props) {
                             )}
                         </Link>
                     ) : (
-                        <div style={{ ...linkStyle(false), opacity: 0.4, cursor: 'not-allowed' }}>
+                        <div className="sidebar-link" style={{ opacity: 0.4, cursor: 'not-allowed' }}>
                             <Tv2 size={18} />
                             My Channel
                             <span style={{
@@ -244,25 +238,34 @@ export default function Sidebar({ subjects, userPlan, hasMyChannel }: Props) {
                         </div>
                     )}
 
-                    {generalLinks.map(item => (
-                        <Link key={item.href} href={item.href} style={linkStyle(pathname.startsWith(item.href))}>
-                            {item.icon}
-                            {item.label}
-                        </Link>
-                    ))}
+                    {generalLinks.map(item => {
+                        if (item.proOnly && !isPro) {
+                            return (
+                                <div key={item.href} className="sidebar-link" style={{ opacity: 0.4, cursor: 'not-allowed' }}>
+                                    {item.icon}
+                                    {item.label}
+                                    <span style={{
+                                        marginLeft: 'auto', fontSize: 10, fontWeight: 700,
+                                        background: 'rgba(255,255,255,0.05)', color: 'var(--text-muted)',
+                                        padding: '2px 7px', borderRadius: 99,
+                                    }}>
+                                        Pro
+                                    </span>
+                                </div>
+                            )
+                        }
+                        return (
+                            <Link key={item.href} href={item.href} className={linkClass(pathname.startsWith(item.href))}>
+                                {item.icon}
+                                {item.label}
+                            </Link>
+                        )
+                    })}
                 </nav>
 
                 {/* Logout */}
                 <form action={logout}>
-                    <button type="submit" style={{
-                        display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px',
-                        borderRadius: 8, width: '100%', background: 'none', border: 'none',
-                        color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14,
-                        fontFamily: 'inherit', transition: 'color 0.15s',
-                    }}
-                        onMouseEnter={e => (e.currentTarget.style.color = '#ef4444')}
-                        onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
-                    >
+                    <button type="submit" className="sidebar-logout">
                         <LogOut size={18} /> Log out
                     </button>
                 </form>

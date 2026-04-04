@@ -4,9 +4,10 @@ import { resolveChannelUrl, getLatestVideos } from '@/lib/api/youtube'
 
 /**
  * POST /api/my-channel/sync
- * Body: { url: string }
- * Syncs the user's own YouTube channel into user_channels + user_channel_videos.
- * Rate limited to 1 sync per 30 minutes.
+ *
+ * Two modes:
+ *   { url: string }        → add a new channel (or sync existing by URL)
+ *   { channel_id: string } → resync an existing channel by its DB id
  */
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -21,62 +22,113 @@ export async function POST(req: NextRequest) {
     .single()
 
   if (!profile || profile.plan === 'free') {
-    return NextResponse.json({ error: 'Mi Canal is available on Pro and Ultra plans' }, { status: 403 })
+    return NextResponse.json({ error: 'My Channel is available on Pro and Ultra plans' }, { status: 403 })
   }
 
-  const { url } = await req.json()
+  const body = await req.json()
+  const { url, channel_id } = body as { url?: string; channel_id?: string }
 
-  // Rate limit: 30 minutes between syncs
-  const { data: existing } = await supabase
-    .from('user_channels')
-    .select('id, last_synced_at, platform_channel_id')
-    .eq('user_id', user.id)
-    .maybeSingle()
+  let resolveTarget: string | null = null
+  let existingChannelId: string | null = null
 
-  if (existing?.last_synced_at) {
-    const diffMin = (Date.now() - new Date(existing.last_synced_at).getTime()) / 60000
-    if (diffMin < 30) {
-      return NextResponse.json(
-        { error: `Sync available in ${Math.ceil(30 - diffMin)} minutes` },
-        { status: 429 }
-      )
+  if (channel_id) {
+    // Resync mode: look up existing channel
+    const { data: existing, error: lookupError } = await supabase
+      .from('user_channels')
+      .select('id, platform_channel_id')
+      .eq('id', channel_id)
+      .eq('user_id', user.id)
+      .single()
+
+    if (lookupError || !existing) {
+      return NextResponse.json({ error: 'Channel not found' }, { status: 404 })
     }
+    resolveTarget = existing.platform_channel_id
+    existingChannelId = existing.id
+  } else if (url) {
+    resolveTarget = url
+  } else {
+    return NextResponse.json({ error: 'Missing url or channel_id' }, { status: 400 })
   }
 
-  // Resolve URL: if resync, use existing platform_channel_id; otherwise resolve from URL
-  const resolveTarget = (!url || url === '__resync__')
-    ? (existing?.platform_channel_id ?? null)
-    : url
-
-  if (!resolveTarget) {
-    return NextResponse.json({ error: 'Missing url' }, { status: 400 })
-  }
-
-  const channelData = await resolveChannelUrl(resolveTarget)
+  const channelData = await resolveChannelUrl(resolveTarget!)
   if (!channelData) {
     return NextResponse.json({ error: 'Could not find YouTube channel for this URL' }, { status: 404 })
   }
 
-  // Upsert user_channels (one per user)
-  const { data: userChannel, error: ucError } = await supabase
-    .from('user_channels')
-    .upsert({
-      user_id: user.id,
-      platform: 'youtube',
-      platform_channel_id: channelData.platform_channel_id,
-      name: channelData.name,
-      avatar_url: channelData.avatar_url,
-      subscribers: channelData.subscribers,
-      total_views: channelData.total_views,
-      last_synced_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'user_id' })
-    .select('id')
-    .single()
+  let userChannelId: string
 
-  if (ucError || !userChannel) {
-    console.error('user_channels upsert error:', ucError)
-    return NextResponse.json({ error: 'Failed to save channel' }, { status: 500 })
+  if (existingChannelId) {
+    // Update existing channel
+    const { error: updateError } = await supabase
+      .from('user_channels')
+      .update({
+        name: channelData.name,
+        avatar_url: channelData.avatar_url,
+        subscribers: channelData.subscribers,
+        total_views: channelData.total_views,
+        last_synced_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', existingChannelId)
+
+    if (updateError) {
+      return NextResponse.json({ error: updateError.message }, { status: 500 })
+    }
+    userChannelId = existingChannelId
+  } else {
+    // Check if this channel already exists for this user
+    const { data: existing2 } = await supabase
+      .from('user_channels')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('platform_channel_id', channelData.platform_channel_id)
+      .maybeSingle()
+
+    if (existing2) {
+      // Update existing entry
+      const { error: updateErr } = await supabase
+        .from('user_channels')
+        .update({
+          name: channelData.name,
+          avatar_url: channelData.avatar_url,
+          subscribers: channelData.subscribers,
+          total_views: channelData.total_views,
+          last_synced_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', existing2.id)
+
+      if (updateErr) {
+        return NextResponse.json({ error: updateErr.message }, { status: 500 })
+      }
+      userChannelId = existing2.id
+    } else {
+      // Insert new channel
+      const { data: inserted, error: insertErr } = await supabase
+        .from('user_channels')
+        .insert({
+          user_id: user.id,
+          platform: 'youtube',
+          platform_channel_id: channelData.platform_channel_id,
+          name: channelData.name,
+          avatar_url: channelData.avatar_url,
+          subscribers: channelData.subscribers,
+          total_views: channelData.total_views,
+          last_synced_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .select('id')
+        .single()
+
+      if (insertErr || !inserted) {
+        console.error('user_channels insert error:', insertErr)
+        return NextResponse.json({
+          error: insertErr?.message ?? 'Failed to save channel. Make sure to run the SQL migration in Supabase.'
+        }, { status: 500 })
+      }
+      userChannelId = inserted.id
+    }
   }
 
   // Fetch and save latest videos
@@ -91,12 +143,12 @@ export async function POST(req: NextRequest) {
     await supabase
       .from('user_channels')
       .update({ avg_views_per_video: avgViews, video_count: videos.length })
-      .eq('id', userChannel.id)
+      .eq('id', userChannelId)
 
     for (const video of videos) {
       const performanceRatio = avgViews > 0 ? video.views / avgViews : null
       await supabase.from('user_channel_videos').upsert({
-        user_channel_id: userChannel.id,
+        user_channel_id: userChannelId,
         platform_video_id: video.platform_video_id,
         title: video.title,
         published_at: video.published_at,
@@ -116,7 +168,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     success: true,
     channel: {
-      id: userChannel.id,
+      id: userChannelId,
       name: channelData.name,
       subscribers: channelData.subscribers,
       avatar_url: channelData.avatar_url,

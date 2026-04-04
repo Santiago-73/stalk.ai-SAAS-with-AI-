@@ -1,8 +1,11 @@
+export const dynamic = 'force-dynamic'
+
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { RefreshCw, Youtube, TrendingUp, Play, Eye, BarChart2, Users } from 'lucide-react'
+import { TrendingUp, Play, Eye, BarChart2, Users, Plus } from 'lucide-react'
 import SyncMyChannelButton from './_components/SyncMyChannelButton'
+import DeleteChannelButton from './_components/DeleteChannelButton'
 
 function formatNum(n: number | null | undefined) {
   if (!n) return '—'
@@ -28,17 +31,11 @@ function ratioColor(r: number | null) {
   return '#f87171'
 }
 
-function ratioLabel(r: number | null) {
-  if (!r) return null
-  return `${r.toFixed(1)}x avg`
-}
-
 export default async function MyChannelPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const userId = user?.id ?? ''
 
-  // Check plan
   const { data: profile } = await supabase
     .from('profiles')
     .select('plan')
@@ -48,178 +45,192 @@ export default async function MyChannelPage() {
   const isPro = profile?.plan === 'pro' || profile?.plan === 'ultra'
   if (!isPro) redirect('/dashboard')
 
-  // Get user's channel
-  const { data: channel } = await supabase
+  // Fetch all user channels
+  const { data: channels } = await supabase
     .from('user_channels')
     .select('*')
     .eq('user_id', userId)
-    .maybeSingle()
+    .order('created_at', { ascending: true })
 
-  // No channel connected → send to setup
-  if (!channel) redirect('/dashboard/my-channel/setup')
+  // Fetch recent videos for all channels
+  const channelIds = (channels ?? []).map(c => c.id)
+  const { data: allVideos } = channelIds.length > 0
+    ? await supabase
+        .from('user_channel_videos')
+        .select('id, user_channel_id, title, views, published_at, thumbnail_url, performance_ratio')
+        .in('user_channel_id', channelIds)
+        .order('published_at', { ascending: false })
+        .limit(20)
+    : { data: [] }
 
-  // Get recent videos
-  const { data: videos } = await supabase
-    .from('user_channel_videos')
-    .select('id, title, views, likes, published_at, thumbnail_url, performance_ratio')
-    .eq('user_channel_id', channel.id)
-    .order('published_at', { ascending: false })
-    .limit(12)
-
-  // Get niche channels for comparison
+  // Niche channels for comparison
   const { data: nicheChannels } = await supabase
     .from('channels')
-    .select('name, subscribers, avg_views_per_video')
+    .select('avg_views_per_video')
     .eq('user_id', userId)
-    .order('subscribers', { ascending: false })
 
   const nicheAvgViews = nicheChannels && nicheChannels.length > 0
-    ? Math.round(
-        nicheChannels.reduce((s, c) => s + (c.avg_views_per_video ?? 0), 0) / nicheChannels.length
-      )
+    ? Math.round(nicheChannels.reduce((s, c) => s + (c.avg_views_per_video ?? 0), 0) / nicheChannels.length)
     : null
 
-  const channelPosition = nicheChannels
-    ? nicheChannels.filter(c => (c.avg_views_per_video ?? 0) > (channel.avg_views_per_video ?? 0)).length + 1
-    : null
-
-  const kpis = [
-    { label: 'Subscribers', value: formatNum(channel.subscribers), icon: <Users size={18} color="#7c3aed" /> },
-    { label: 'Avg views/video', value: formatNum(channel.avg_views_per_video), icon: <Eye size={18} color="#06b6d4" /> },
-    { label: '30d growth', value: channel.growth_rate_30d ? `${channel.growth_rate_30d > 0 ? '+' : ''}${channel.growth_rate_30d.toFixed(1)}%` : '—', icon: <TrendingUp size={18} color="#10b981" /> },
-    { label: 'Videos', value: formatNum(channel.video_count), icon: <Play size={18} color="#f59e0b" /> },
-  ]
+  const hasChannels = channels && channels.length > 0
 
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: '32px 24px' }}>
-      {/* Channel header */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 16,
-        marginBottom: 32, flexWrap: 'wrap',
-      }}>
-        <div style={{
-          width: 56, height: 56, borderRadius: 14, flexShrink: 0,
-          background: channel.avatar_url ? `url(${channel.avatar_url}) center/cover` : 'rgba(124,58,237,0.2)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--accent-bright)', fontWeight: 800, fontSize: 22,
-          border: '2px solid rgba(124,58,237,0.3)',
+      {/* Header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)' }}>My Channels</h1>
+        <Link href="/dashboard/my-channel/setup" style={{
+          display: 'flex', alignItems: 'center', gap: 7,
+          padding: '9px 18px', borderRadius: 10, textDecoration: 'none',
+          background: 'rgba(124,58,237,0.15)', border: '1px solid rgba(124,58,237,0.3)',
+          color: 'var(--accent-bright)', fontSize: 13, fontWeight: 600,
         }}>
-          {!channel.avatar_url && channel.name.charAt(0)}
-        </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)' }}>
-              {channel.name}
-            </h1>
-            <Youtube size={16} color="#ff4444" />
-          </div>
-          {channel.last_synced_at && (
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 3 }}>
-              Last synced: {timeAgo(channel.last_synced_at)}
-            </div>
-          )}
-        </div>
-        <SyncMyChannelButton lastSyncedAt={channel.last_synced_at} />
+          <Plus size={15} /> Add channel
+        </Link>
       </div>
 
-      {/* KPI grid */}
-      <div style={{
-        display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-        gap: 12, marginBottom: 28,
-      }}>
-        {kpis.map(kpi => (
-          <div key={kpi.label} style={{
-            background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-            borderRadius: 12, padding: '16px 18px',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              {kpi.icon}
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {kpi.label}
-              </span>
-            </div>
-            <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
-              {kpi.value}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Comparison vs niche */}
-      {nicheChannels && nicheChannels.length > 0 && nicheAvgViews !== null && (
+      {/* No channels state */}
+      {!hasChannels && (
         <div style={{
+          textAlign: 'center', padding: '60px 24px',
           background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-          borderRadius: 14, padding: '20px 24px', marginBottom: 28,
+          borderRadius: 16,
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <BarChart2 size={16} color="var(--accent-bright)" />
-            <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>
-              Your performance vs niche
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
-            <div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4, fontWeight: 600 }}>YOUR AVG VIEWS</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--accent-bright)' }}>
-                {formatNum(channel.avg_views_per_video)}
-              </div>
-            </div>
-            <div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4, fontWeight: 600 }}>NICHE AVERAGE</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)' }}>
-                {formatNum(nicheAvgViews)}
-              </div>
-            </div>
-            <div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4, fontWeight: 600 }}>YOUR RANK</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)' }}>
-                #{channelPosition} <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-muted)' }}>of {nicheChannels.length + 1}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Progress bar */}
-          {channel.avg_views_per_video !== null && nicheAvgViews > 0 && (
-            <div style={{ marginTop: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>
-                <span>You</span>
-                <span>Niche avg</span>
-              </div>
-              <div style={{ height: 6, background: 'var(--border)', borderRadius: 99, overflow: 'hidden' }}>
-                <div style={{
-                  height: '100%', borderRadius: 99,
-                  background: 'linear-gradient(90deg, #7c3aed, #e879f9)',
-                  width: `${Math.min(100, (channel.avg_views_per_video / nicheAvgViews) * 100)}%`,
-                  transition: 'width 0.5s ease',
-                }} />
-              </div>
-            </div>
-          )}
+          <div style={{ fontSize: 40, marginBottom: 16 }}>📺</div>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}>
+            Connect your YouTube channel
+          </h2>
+          <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 24, maxWidth: 400, margin: '0 auto 24px' }}>
+            Link your channel to compare your performance against your niche.
+          </p>
+          <Link href="/dashboard/my-channel/setup" style={{
+            display: 'inline-flex', alignItems: 'center', gap: 8,
+            padding: '11px 24px', borderRadius: 10, textDecoration: 'none',
+            background: 'var(--accent)', color: 'white', fontSize: 14, fontWeight: 600,
+          }}>
+            <Plus size={16} /> Connect channel
+          </Link>
         </div>
       )}
 
-      {/* Recent videos */}
-      {videos && videos.length > 0 && (
+      {/* Channel cards */}
+      {hasChannels && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginBottom: 32 }}>
+          {channels!.map(channel => {
+            const channelAvgViews = channel.avg_views_per_video ?? 0
+            const channelPosition = nicheChannels
+              ? nicheChannels.filter(c => (c.avg_views_per_video ?? 0) > channelAvgViews).length + 1
+              : null
+
+            return (
+              <div key={channel.id} style={{
+                background: 'var(--bg-secondary)', border: '1px solid var(--border)',
+                borderRadius: 16, padding: '20px 24px',
+              }}>
+                {/* Channel header */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20, flexWrap: 'wrap' }}>
+                  <div style={{
+                    width: 48, height: 48, borderRadius: 12, flexShrink: 0,
+                    background: channel.avatar_url ? `url(${channel.avatar_url}) center/cover` : 'rgba(124,58,237,0.2)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: 'var(--accent-bright)', fontWeight: 800, fontSize: 20,
+                    border: '2px solid rgba(124,58,237,0.25)',
+                  }}>
+                    {!channel.avatar_url && channel.name.charAt(0)}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                      <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{channel.name}</span>
+                      <Play size={14} color="#ff4444" />
+                    </div>
+                    {channel.last_synced_at && (
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                        Synced {timeAgo(channel.last_synced_at)}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <SyncMyChannelButton channelId={channel.id} />
+                    <DeleteChannelButton channelId={channel.id} channelName={channel.name} />
+                  </div>
+                </div>
+
+                {/* KPIs */}
+                <div style={{
+                  display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
+                  gap: 10, marginBottom: nicheAvgViews ? 16 : 0,
+                }}>
+                  {[
+                    { label: 'Subscribers', value: formatNum(channel.subscribers), icon: <Users size={15} color="#7c3aed" /> },
+                    { label: 'Avg views', value: formatNum(channel.avg_views_per_video), icon: <Eye size={15} color="#06b6d4" /> },
+                    { label: 'Videos', value: formatNum(channel.video_count), icon: <Play size={15} color="#f59e0b" /> },
+                    { label: '30d growth', value: channel.growth_rate_30d ? `${channel.growth_rate_30d > 0 ? '+' : ''}${channel.growth_rate_30d.toFixed(1)}%` : '—', icon: <TrendingUp size={15} color="#10b981" /> },
+                  ].map(kpi => (
+                    <div key={kpi.label} style={{
+                      background: 'var(--bg-primary)', border: '1px solid var(--border)',
+                      borderRadius: 10, padding: '12px 14px',
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                        {kpi.icon}
+                        <span style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          {kpi.label}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)' }}>
+                        {kpi.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Comparison bar */}
+                {nicheAvgViews !== null && nicheAvgViews > 0 && (
+                  <div style={{
+                    marginTop: 12, padding: '12px 14px',
+                    background: 'var(--bg-primary)', border: '1px solid var(--border)',
+                    borderRadius: 10,
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                      <BarChart2 size={13} color="var(--accent-bright)" />
+                      <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>
+                        vs niche average · #{channelPosition} of {(nicheChannels?.length ?? 0) + 1} · Niche avg: {formatNum(nicheAvgViews)} views
+                      </span>
+                    </div>
+                    <div style={{ height: 5, background: 'var(--border)', borderRadius: 99, overflow: 'hidden' }}>
+                      <div style={{
+                        height: '100%', borderRadius: 99,
+                        background: 'linear-gradient(90deg, #7c3aed, #e879f9)',
+                        width: `${Math.min(100, (channelAvgViews / nicheAvgViews) * 100)}%`,
+                      }} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Recent videos across all channels */}
+      {allVideos && allVideos.length > 0 && (
         <div>
           <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 14 }}>
             Recent videos
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {videos.map(video => (
+            {allVideos.map(video => (
               <div key={video.id} style={{
                 display: 'flex', alignItems: 'center', gap: 12,
                 background: 'var(--bg-secondary)', border: '1px solid var(--border)',
                 borderRadius: 12, padding: '10px 14px',
               }}>
-                {/* Thumbnail */}
                 <div style={{
                   width: 72, height: 42, borderRadius: 8, flexShrink: 0,
                   background: video.thumbnail_url
                     ? `url(${video.thumbnail_url}) center/cover`
                     : 'rgba(124,58,237,0.15)',
                 }} />
-                {/* Title */}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{
                     fontSize: 13, fontWeight: 600, color: 'var(--text-primary)',
@@ -231,7 +242,6 @@ export default async function MyChannelPage() {
                     {formatNum(video.views)} views · {video.published_at ? timeAgo(video.published_at) : ''}
                   </div>
                 </div>
-                {/* Performance ratio */}
                 {video.performance_ratio !== null && (
                   <div style={{
                     fontSize: 12, fontWeight: 700, flexShrink: 0,
@@ -239,22 +249,12 @@ export default async function MyChannelPage() {
                     background: `${ratioColor(video.performance_ratio)}15`,
                     padding: '3px 10px', borderRadius: 99,
                   }}>
-                    {ratioLabel(video.performance_ratio)}
+                    {video.performance_ratio.toFixed(1)}x avg
                   </div>
                 )}
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {/* No videos yet */}
-      {(!videos || videos.length === 0) && (
-        <div style={{
-          textAlign: 'center', padding: '40px 24px',
-          color: 'var(--text-muted)', fontSize: 14,
-        }}>
-          No videos synced yet. Try syncing your channel.
         </div>
       )}
     </div>

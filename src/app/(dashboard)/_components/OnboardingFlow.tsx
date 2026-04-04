@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Check, Loader2 } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
 
 interface AddedChannel {
   id: string
@@ -43,7 +42,7 @@ function formatNum(n: number) {
   return String(n)
 }
 
-export default function OnboardingFlow({ userId }: { userId: string }) {
+export default function OnboardingFlow({ userId: _userId }: { userId: string }) {
   const router = useRouter()
   const [step, setStep] = useState(1)
   const [nicheName, setNicheName] = useState('')
@@ -51,6 +50,7 @@ export default function OnboardingFlow({ userId }: { userId: string }) {
   const [subjectId, setSubjectId] = useState<string | null>(null)
   const [subjectName, setSubjectName] = useState('')
   const [creating, setCreating] = useState(false)
+  const [createError, setCreateError] = useState<string | null>(null)
 
   // Step 2
   const [query, setQuery] = useState('')
@@ -78,23 +78,21 @@ export default function OnboardingFlow({ userId }: { userId: string }) {
   async function handleCreateSubject() {
     if (!nicheName.trim() || creating) return
     setCreating(true)
+    setCreateError(null)
     try {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) throw new Error('Not authenticated')
-      // Ensure profile row exists (new users may not have one yet)
-      await supabase.from('profiles').upsert({ id: user.id, plan: 'free' }, { onConflict: 'id' })
-      const { data, error } = await supabase
-        .from('subjects')
-        .insert({ name: nicheName.trim(), user_id: user.id })
-        .select('id, name')
-        .single()
-      if (error) throw new Error(error.message)
+      const res = await fetch('/api/subjects/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: nicheName.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Failed to create subject')
       setSubjectId(data.id)
       setSubjectName(data.name)
       goToStep(2)
-    } catch (e) {
+    } catch (e: any) {
       console.error(e)
+      setCreateError(e?.message ?? 'Something went wrong. Please try again.')
     } finally {
       setCreating(false)
     }
@@ -217,6 +215,16 @@ export default function OnboardingFlow({ userId }: { userId: string }) {
                 })}
               </div>
             </div>
+
+            {createError && (
+              <div style={{
+                padding: '10px 14px', borderRadius: 10, marginBottom: 16,
+                background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
+                color: '#fca5a5', fontSize: 13,
+              }}>
+                {createError}
+              </div>
+            )}
 
             <button
               onClick={handleCreateSubject}
