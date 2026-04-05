@@ -16,47 +16,8 @@ import GsapLayer from './_components/landing/GsapLayer'
 
 export default function HomePage() {
   return (
-    <div style={{ minHeight: '100vh', position: 'relative', zIndex: 1 }}>
+    <div style={{ minHeight: '100vh' }}>
       <GsapLayer />
-
-      {/* ── Fixed background orbs (scroll with page via position:absolute on body) ── */}
-      <div aria-hidden="true" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, overflow: 'hidden' }}>
-        {/* Top-left purple orb */}
-        <div style={{
-          position: 'absolute', top: '-10%', left: '-8%',
-          width: 600, height: 600, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(123,97,255,0.13) 0%, transparent 70%)',
-          filter: 'blur(40px)',
-        }} />
-        {/* Top-right pink orb */}
-        <div style={{
-          position: 'absolute', top: '5%', right: '-10%',
-          width: 500, height: 500, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(232,121,249,0.09) 0%, transparent 70%)',
-          filter: 'blur(50px)',
-        }} />
-        {/* Mid purple orb */}
-        <div style={{
-          position: 'absolute', top: '40%', left: '50%', transform: 'translateX(-50%)',
-          width: 800, height: 400, borderRadius: '50%',
-          background: 'radial-gradient(ellipse, rgba(123,97,255,0.07) 0%, transparent 65%)',
-          filter: 'blur(60px)',
-        }} />
-        {/* Bottom-left pink */}
-        <div style={{
-          position: 'absolute', bottom: '10%', left: '-5%',
-          width: 400, height: 400, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(232,121,249,0.07) 0%, transparent 70%)',
-          filter: 'blur(50px)',
-        }} />
-        {/* Bottom-right purple */}
-        <div style={{
-          position: 'absolute', bottom: '5%', right: '-8%',
-          width: 500, height: 500, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(123,97,255,0.10) 0%, transparent 70%)',
-          filter: 'blur(40px)',
-        }} />
-      </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
           NAVBAR
@@ -98,27 +59,6 @@ export default function HomePage() {
         backgroundColor: '#07070f',
         backgroundImage: 'radial-gradient(ellipse at 50% 0%, rgba(123,97,255,0.18) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(232,121,249,0.08) 0%, transparent 40%)',
       }}>
-        {/* Hero orbs (targeted by GSAP parallax) */}
-        <div className="hero-orb-1" aria-hidden="true" style={{
-          position: 'absolute', top: '8%', left: '12%',
-          width: 380, height: 380, borderRadius: '50%', pointerEvents: 'none',
-          background: 'radial-gradient(circle, rgba(123,97,255,0.22) 0%, transparent 70%)',
-          filter: 'blur(50px)',
-        }} />
-        <div className="hero-orb-2" aria-hidden="true" style={{
-          position: 'absolute', top: '20%', right: '10%',
-          width: 280, height: 280, borderRadius: '50%', pointerEvents: 'none',
-          background: 'radial-gradient(circle, rgba(232,121,249,0.18) 0%, transparent 70%)',
-          filter: 'blur(40px)',
-        }} />
-        {/* Subtle grid overlay */}
-        <div aria-hidden="true" style={{
-          position: 'absolute', inset: 0, pointerEvents: 'none',
-          backgroundImage: 'linear-gradient(rgba(123,97,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(123,97,255,0.04) 1px, transparent 1px)',
-          backgroundSize: '60px 60px',
-          maskImage: 'radial-gradient(ellipse 80% 60% at 50% 30%, black 0%, transparent 100%)',
-        }} />
-
         <div style={{ maxWidth: 860, margin: '0 auto', position: 'relative', zIndex: 2 }}>
           {/* Badge */}
           <div style={{
@@ -190,20 +130,14 @@ export default function HomePage() {
         <HeroMockup />
       </section>
 
-      {/* Section fade transition + purple glow line */}
+      {/* Section fade transition */}
       <div className="section-fade-in" aria-hidden="true" />
-      <div aria-hidden="true" style={{
-        height: 1, margin: '0 auto',
-        background: 'linear-gradient(90deg, transparent 0%, rgba(123,97,255,0.5) 30%, rgba(232,121,249,0.5) 70%, transparent 100%)',
-        maxWidth: 900, position: 'relative', zIndex: 2,
-        boxShadow: '0 0 20px 2px rgba(123,97,255,0.25)',
-      }} />
 
       {/* ═══════════════════════════════════════════════════════════════════
           HOW IT WORKS — 3 pasos con ejemplos concretos
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="how-it-works" className="lp-section" style={{
-        padding: '120px 40px', scrollMarginTop: 80
+        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: 80
       }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 72 }}>
@@ -440,7 +374,7 @@ export default function HomePage() {
           FEATURES — 4 features con beneficios concretos
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="features" style={{
-        padding: '120px 40px', scrollMarginTop: 80
+        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: 80
       }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 72 }}>
@@ -643,7 +577,7 @@ export default function HomePage() {
           PRICING
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="pricing" className="lp-section" style={{
-        padding: '120px 40px', scrollMarginTop: '90px'
+        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: '90px'
       }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 72 }}>
@@ -781,7 +715,7 @@ export default function HomePage() {
           FAQ
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="faq" style={{
-        padding: '120px 40px', scrollMarginTop: 80
+        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: 80
       }}>
         <div style={{ maxWidth: 700, margin: '0 auto', textAlign: 'center' }}>
           <p className="mono" style={{
