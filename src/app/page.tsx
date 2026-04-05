@@ -56,6 +56,7 @@ export default function HomePage() {
         minHeight: '100dvh', display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'flex-start',
         padding: 'clamp(110px, 14vh, 180px) 40px 80px', textAlign: 'center', position: 'relative',
+        overflow: 'hidden',
         backgroundColor: '#07070f',
         backgroundImage: 'radial-gradient(ellipse at 50% 0%, rgba(123,97,255,0.18) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(232,121,249,0.08) 0%, transparent 40%)',
       }}>
