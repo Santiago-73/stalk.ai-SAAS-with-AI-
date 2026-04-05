@@ -130,8 +130,6 @@ export default function HomePage() {
         <HeroMockup />
       </section>
 
-      {/* Section fade transition */}
-      <div className="section-fade-in" aria-hidden="true" />
 
       {/* ═══════════════════════════════════════════════════════════════════
           HOW IT WORKS — 3 pasos con ejemplos concretos
