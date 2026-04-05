@@ -55,7 +55,7 @@ export default function HomePage() {
       <section id="hero-section" className="hero-section" style={{
         minHeight: '100dvh', display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'flex-start',
-        padding: '140px 40px 80px', textAlign: 'center', position: 'relative',
+        padding: 'clamp(110px, 14vh, 180px) 40px 80px', textAlign: 'center', position: 'relative',
         backgroundColor: '#07070f',
         backgroundImage: 'radial-gradient(ellipse at 50% 0%, rgba(123,97,255,0.18) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(232,121,249,0.08) 0%, transparent 40%)',
       }}>
@@ -137,7 +137,7 @@ export default function HomePage() {
           HOW IT WORKS — 3 pasos con ejemplos concretos
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="how-it-works" className="lp-section" style={{
-        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: 80
+        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: 100
       }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 72 }}>
@@ -374,7 +374,7 @@ export default function HomePage() {
           FEATURES — 4 features con beneficios concretos
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="features" style={{
-        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: 80
+        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: 100
       }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 72 }}>
@@ -577,7 +577,7 @@ export default function HomePage() {
           PRICING
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="pricing" className="lp-section" style={{
-        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: '90px'
+        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: '100px'
       }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 72 }}>
@@ -715,7 +715,7 @@ export default function HomePage() {
           FAQ
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="faq" style={{
-        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: 80
+        padding: '120px 40px', borderTop: '1px solid var(--border)', scrollMarginTop: 100
       }}>
         <div style={{ maxWidth: 700, margin: '0 auto', textAlign: 'center' }}>
           <p className="mono" style={{
