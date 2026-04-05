@@ -792,6 +792,19 @@ body::after {
   box-shadow: 0 8px 40px rgba(124,58,237,0.2), 0 0 0 1px rgba(124,58,237,0.15) !important;
 }
 
+/* ── Purple gradient section borders ────────────────────────────────────── */
+.lp-section {
+  position: relative;
+}
+.lp-section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(123,97,255,0.4) 30%, rgba(232,121,249,0.4) 70%, transparent 100%);
+  box-shadow: 0 0 16px 1px rgba(123,97,255,0.18);
+}
+
 /* ── Section transition gradient ────────────────────────────────────────── */
 .section-fade-in {
   position: relative;
