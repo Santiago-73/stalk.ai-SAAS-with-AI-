@@ -6,7 +6,7 @@ export default function HeroMockup() {
   return (
     <motion.div
       className="lp-mock-preview"
-      style={{ maxWidth: 1060, margin: '72px auto 0', position: 'relative', width: '100%' }}
+      style={{ maxWidth: 1060, margin: '40px auto 0', position: 'relative', width: '100%' }}
       initial={{ opacity: 0, y: 40, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.9, delay: 0.7, ease: [0.25, 0.1, 0.25, 1] }}
