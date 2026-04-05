@@ -31,7 +31,7 @@ export default function HeroMockup() {
         <div style={{
           padding: 2, borderRadius: '2rem', overflow: 'hidden',
           border: '1px solid rgba(124,58,237,0.3)',
-          boxShadow: '0 0 60px rgba(124,58,237,0.12), 0 40px 80px rgba(0,0,0,0.5)',
+          boxShadow: '0 0 60px rgba(124,58,237,0.15)',
         }}>
           {/* Browser chrome */}
           <div style={{
