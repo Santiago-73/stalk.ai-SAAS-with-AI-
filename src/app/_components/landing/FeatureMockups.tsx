@@ -97,7 +97,7 @@ export function ChannelsMockup() {
         <span style={{ ...mono, marginLeft: 'auto', color: 'var(--text-muted)' }}>6 tracked</span>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <div className="mockup-channels-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         {channels.map((ch, i) => (
           <motion.div
             key={ch.name}
@@ -213,7 +213,7 @@ export function DigestMockup() {
   return (
     <div style={{ background: 'var(--bg-secondary)', borderRadius: 14, padding: 16, border: '1px solid var(--border)' }}>
       {/* KPI row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 7, marginBottom: 12 }}>
+      <div className="mockup-kpi-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 7, marginBottom: 12 }}>
         {kpis.map(({ val, label, color, Icon }, i) => (
           <motion.div
             key={label}
@@ -231,7 +231,7 @@ export function DigestMockup() {
       </div>
 
       {/* Digest header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+      <div className="mockup-digest-header" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
         <Sparkles size={12} color="#a78bfa" />
         <span style={{ fontSize: 12, fontWeight: 700, color: '#a78bfa' }}>AI Digest — Gaming Trends</span>
         <span style={{ ...mono, marginLeft: 'auto', color: 'var(--text-muted)' }}>Today 8:00 AM</span>

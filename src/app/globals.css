@@ -466,6 +466,18 @@ body {
     justify-content: center !important;
     gap: 12px !important;
   }
+
+  /* Feature mockup grids */
+  .mockup-channels-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .mockup-kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .mockup-digest-header {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
 }
 
 .back-link:hover { color: var(--accent-bright) !important; }
