@@ -24,7 +24,7 @@ export default function GsapLayer() {
               const p = Math.min(self.progress * 8, 1)
               nav.style.borderColor = `rgba(123, 97, 255, ${0.18 + p * 0.32})`
               nav.style.boxShadow = `0 4px 24px rgba(0,0,0,${0.2 + p * 0.3}), 0 0 ${p * 40}px rgba(123,97,255,${p * 0.12})`
-              nav.style.background = `rgba(10, 10, 20, ${0.75 + p * 0.2})`
+              nav.style.background = `rgba(10, 10, 20, ${0.92 + p * 0.07})`
             },
           })
         }
