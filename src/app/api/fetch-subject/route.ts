@@ -345,9 +345,10 @@ async function fetchSourceContent(source: { type: string; url: string }): Promis
 // ── Gemini ───────────────────────────────────────────────────────────────────
 
 async function geminiGenerate(prompt: string, apiKey: string, premium = false): Promise<string> {
+    // Premium users get the best models; free users get only flash (cheap) models
     const models = premium
         ? ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-1.5-pro', 'gemini-1.5-flash']
-        : ['gemini-2.5-flash', 'gemini-1.5-flash', 'gemini-2.0-flash']
+        : ['gemini-2.0-flash-lite', 'gemini-1.5-flash-8b', 'gemini-1.5-flash']
     let lastError = ''
     for (const model of models) {
         const res = await fetch(
@@ -459,9 +460,10 @@ export async function POST(req: NextRequest) {
 
         const isPremium = plan === 'pro' || plan === 'ultra'
 
-        const apiKey = process.env.GOOGLE_GEMINI_API_KEY_PAID
-            || process.env.GOOGLE_GEMINI_API_KEY
-            || process.env.GOOGLE_GEMINI_API_KEY_FREE
+        // Free users use the free-tier API key (no billing); paid users use the paid key
+        const apiKey = isPremium
+            ? (process.env.GOOGLE_GEMINI_API_KEY_PAID || process.env.GOOGLE_GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY_FREE)
+            : (process.env.GOOGLE_GEMINI_API_KEY_FREE || process.env.GOOGLE_GEMINI_API_KEY)
 
         // Trend Analysis — the entire digest is the AI analysis, no raw listing
         const sourceLines = fetched.flatMap(({ source, items }) =>

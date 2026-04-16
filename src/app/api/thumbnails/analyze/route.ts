@@ -32,6 +32,12 @@ export async function POST(_req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  const { data: profile } = await supabase.from('profiles').select('plan').eq('id', user.id).single()
+  const plan = profile?.plan ?? 'free'
+  if (plan === 'free') {
+    return NextResponse.json({ error: 'Thumbnail analysis is available on Pro and Ultra plans' }, { status: 403 })
+  }
+
   // Fetch videos without analysis
   const { data: videosRaw } = await supabase
     .from('videos')

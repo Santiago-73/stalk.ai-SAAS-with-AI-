@@ -9,10 +9,10 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 // ── Gemini ───────────────────────────────────────────────────────────────────
 
 async function geminiGenerate(prompt: string): Promise<string> {
+    // Cron only runs for Pro/Ultra users → always use paid key
     const apiKey = process.env.GOOGLE_GEMINI_API_KEY_PAID
         || process.env.GOOGLE_GEMINI_API_KEY
-        || process.env.GOOGLE_GEMINI_API_KEY_FREE
-    if (!apiKey) throw new Error('No Gemini API key configured')
+    if (!apiKey) throw new Error('No Gemini paid API key configured')
 
     const models = ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-1.5-pro', 'gemini-1.5-flash']
     let lastErr = ''

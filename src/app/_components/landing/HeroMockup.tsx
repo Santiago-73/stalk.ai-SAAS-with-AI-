@@ -14,11 +14,13 @@ export default function HeroMockup() {
       {/* Animated glow */}
       <motion.div
         style={{
-          position: 'absolute', inset: 0, borderRadius: '2rem',
-          background: 'rgba(124,58,237,0.2)', filter: 'blur(52px)', transform: 'scale(0.9)',
+          position: 'absolute', bottom: -100, left: '50%', transform: 'translateX(-50%)',
+          width: 600, height: 600, borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%)',
+          filter: 'blur(40px)',
           pointerEvents: 'none',
         }}
-        animate={{ opacity: [0.5, 0.9, 0.5] }}
+        animate={{ opacity: [0.3, 0.6, 0.3] }}
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
       />
 
