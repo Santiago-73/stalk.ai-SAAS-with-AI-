@@ -1,1 +1,1 @@
-link --> https://stalk-ai.vercel.app
+link --> https://stalk-ai.com
